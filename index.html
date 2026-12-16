@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<!--PROFILE-->
+<meta name="theme-color" content="#212125">
+<script>
+const themeKey=(window.deviceProfile||window.guestProfile||"")+"theme";
+const systemTheme=matchMedia("(prefers-color-scheme: dark)");
+function applyTheme(){
+ const mode=localStorage.getItem(themeKey)||"auto";
+ if(!window.guestProfile)localStorage.setItem("offlineTheme",mode);
+ document.documentElement.classList.toggle("dark",mode==="dark"||(mode==="auto"&&systemTheme.matches));
+ document.querySelector('meta[name="theme-color"]').content=document.documentElement.classList.contains("dark")?"#212125":"#ffffff";
+}
+systemTheme.onchange=applyTheme;
+applyTheme();
+</script>
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="/192.png">
+<link rel="icon" type="image/png" href="/192.png">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мій Сільпо · Продукти та рецепти</title>
+<link rel="preload" as="font" href="/Manrope.ttf" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/mobile.css">
+<link rel="stylesheet" href="/kitchen.css">
+<link rel="stylesheet" href="/product.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true"><symbol id="i-basket" viewBox="0 0 24 24"><path d="M3 10h18l-2 10H5z M7 10l4-7m6 7-4-7M9 14v2m6-2v2"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M6 15a4 4 0 0 1 1-8 5 5 0 0 1 10 0 4 4 0 0 1 1 8v6H6zM6 17h12"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 4H5v17h14V4h-4M9 2h6v4H9zM8 11l1 1 2-2m2 1h3m-8 5 1 1 2-2m2 1h3"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21 3.7 12A5.5 5.5 0 0 1 12 4.8 5.5 5.5 0 0 1 20.3 12Z"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0zM3 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M17 5q5 3 0 6m2 4q3 1 3 5"/></symbol><symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 10A8 8 0 0 0 6 6L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0zm6 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0z"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 4v16h18M6 14l5-5 4 3 6-7"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 20V4L3 8m14-4v16l4-4"/></symbol><symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 8C1 2 2 17 8 21q4-2 8 0c6-4 7-19-4-13Zm0 0q-1-5-4-5m5 2q1-4 5-3-1 4-5 3"/></symbol><symbol id="i-milk" viewBox="0 0 24 24"><path d="M7 3h8l3 5v13H6V8l2-5M6 8h12m-4 0v13M9 12h2"/></symbol><symbol id="i-fish" viewBox="0 0 24 24"><path d="M3 12q7-11 15-2l4-3v10l-4-3q-8 9-15-2Zm5-4q4 4 0 8M7 12h.1"/></symbol><symbol id="i-bread" viewBox="0 0 24 24"><path d="M4 19C-2 13 14-2 20 5S10 25 4 19ZM7 9l3 3m1-7 3 3M4 13l2 2"/></symbol><symbol id="i-cheese" viewBox="0 0 24 24"><path d="M3 12 17 4q4 2 4 8v8H3v-2a2 2 0 0 0 0-4zm0 0h18m-5 4h.1m-6 1h.1m5-9h.1"/></symbol><symbol id="i-cup" viewBox="0 0 24 24"><path d="M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 9h2a3 3 0 0 1 0 6h-2M7 3v2m6-2v2"/></symbol><symbol id="i-bowl" viewBox="0 0 24 24"><path d="M2 11h20q-2 9-10 9T2 11ZM7 7V5m5 2V3m5 4V5"/></symbol><symbol id="i-meat" viewBox="0 0 24 24"><path d="M10 15Q19 17 21 9a5 5 0 0 0-6-6Q7 5 9 13l-4 3q-5-1-2 3 0 4 4 1l3-5Z"/></symbol><symbol id="i-ice" viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M4 19Q0 6 20 3q1 20-16 16Zm-2 3 12-12"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M4 8h16l1 13H3zM8 10V6a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-wine" viewBox="0 0 24 24"><path d="M7 3h10l1 6a6 6 0 0 1-12 0zM6 9h12m-6 6v6m-4 0h8"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10m-5-17 9 5"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8m-2-2v12h-5v-7h-4v7H5V9"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2q14 18 0 20Q-2 20 12 2Z"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 4v8l10 10 9-9L12 3H3zm5 4h.1"/></symbol></svg>
+<dialog id="chart"><form class="dh" method="dialog"><b>Історія цін</b><button aria-label="Закрити">×</button></form><div id="plot" class="dialogBody"></div></dialog>
+<dialog id="productCard" aria-labelledby="productName">
+ <form class="dh" method="dialog"><b>Про товар</b><button aria-label="Закрити">×</button></form>
+ <div class="dialogBody" id="productScroll">
+  <div id="productOverview">
+   <div id="productGallery"><button id="productMain" type="button" aria-label="Збільшити фото"></button><div id="productThumbs" hidden></div></div>
+   <div id="productBasics">
+    <div id="productSection"></div><h2 id="productName"></h2>
+    <div id="productMeta"></div><div id="productPrice"></div>
+    <div id="productUnits"></div><div id="productStock"></div>
+    <div class="productTools">
+     <button id="productChart"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>Історія цін</button>
+     <button id="productRecipes" hidden>Рецепти з цим продуктом</button>
+    </div>
+   </div>
+  </div>
+  <div id="productNotice" role="status"></div>
+  <div id="productFacts"></div>
+ </div>
+ <div class="productFoot"><a id="productExternal" target="_blank" rel="noopener noreferrer">Перейти на сайт Сільпо <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+</dialog>
+<dialog id="productZoom" aria-label="Збільшене фото">
+ <form class="dh" method="dialog"><b>Фото товару</b><button aria-label="Закрити">×</button></form>
+ <div class="dialogBody"></div>
+</dialog>
+<header>
+<div class="top wrap">
+<a class="brand" href="/"><i><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 16Q4 13 8 13h24q4 0 3 3l-3 15q-.8 4-5 4H13q-4.2 0-5-4Z" fill="currentColor"/><path d="M12 15c0-15 16-15 16 0" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/><path d="M15 24c2 5 8 5 10 0" stroke="var(--brand)" stroke-width="2.8" stroke-linecap="round"/></svg></i>Мій Сільпо</a>
+<label class="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="q" class="f" type="search" aria-label="Пошук товарів" placeholder="Пошук товарів" title="Виключити слово можна через мінус, наприклад молоко -сир"></label>
+<div id="dock">
+<button id="homeTab" class="active"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>Каталог</button>
+<button id="planOpen"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg>Меню</button>
+<a id="tripLink" href="/shop.html"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Список</a>
+<button id="tabfav" title="Обране"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg><span id="favTxt">Обране</span></button>
+<button id="cartbtn"><svg class="ico" aria-hidden="true"><use href="#i-basket"/></svg><span id="cartTxt">Кошик</span></button>
+</div>
+</div>
+</header>
+<div class="subrow">
+<div class="meta wrap">
+<div class="location"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><button id="store" title="Змінити магазин">Оберіть магазин</button><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+<div class="sync"><span id="info"></span><button id="fastKlass" hidden title="Через Chrome · більше навантаження на ПК">Швидко через Chrome</button><button id="stopScan" hidden>Зупинити</button><button id="upd" title="Оновити базу" aria-label="Оновити базу"><svg class="ico" aria-hidden="true"><use href="#i-sync"/></svg></button></div>
+<small id="cached"></small><button id="install" hidden>Встановити</button>
+<button id="guestOpen" hidden><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg>Гості</button><small id="guestBadge" hidden></small>
+</div>
+<svg class="kSymbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 4.5v15c4-1 7-.8 10 1 3-1.8 6-2 10-1v-15C18 4 15 4 12 6v14M6 9h2m-2 4h2m8-4h2m-2 4h2"/></symbol>
+ <symbol id="i-date" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></symbol>
+ <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 1 0 18Z"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+ <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4z"/></symbol>
+ <symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 7h17l-4-4m5 14H4l4 4M20 7l-4 4M4 17l4-4"/></symbol>
+ <symbol id="i-downprice" viewBox="0 0 24 24"><path d="M3 5l6 8 4-4 8 10m0-7v7h-7"/></symbol>
+</svg>
+<div class="wrap shortcuts">
+ <button id="openBook" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>Рецепти</button>
+ <button id="openToday" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-date"/></svg>Сьогодні</button>
+ <button id="prices" aria-label="Графіки цін"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Графіки цін</span></button>
+ <button id="drops" aria-label="Подешевшало" title="Подешевшало"><svg class="ico" aria-hidden="true"><use href="#i-downprice"/></svg><span>Подешевшало</span></button>
+ <label class="themeChoice" title="Тема сайту"><svg class="ico" aria-hidden="true"><use href="#i-theme"/></svg><select id="theme" aria-label="Тема сайту"><option value="auto">Авто</option><option value="light">Світла</option><option value="dark">Темна</option></select></label>
+</div>
+</div>
+<dialog id="categorySheet" aria-labelledby="categoryTitle">
+ <form class="dh" method="dialog"><h2 id="categoryTitle">Категорії</h2><button aria-label="Закрити" autofocus>×</button></form>
+ <div class="categorySearch"><input type="search" id="findCategory" placeholder="Знайти категорію" aria-label="Знайти категорію" autocomplete="off"></div>
+ <div class="dialogBody"><nav id="categoryList"></nav><p id="noCategory" hidden>Нічого не знайдено. Спробуйте іншу назву.</p></div>
+</dialog>
+<dialog id="priceBrowser">
+ <form class="dh" method="dialog"><h2>Графіки цін</h2><button aria-label="Закрити">×</button></form>
+ <div class="dialogBody">
+ <input type="search" id="priceQuery" placeholder="Назва товару" aria-label="Назва товару">
+ <label><input type="checkbox" id="onlyDrops"> Подешевшало</label>
+ <label><input type="checkbox" id="onlyFav"> Обране</label>
+ <p class="u" id="priceCount" role="status"></p><div id="priceRows"></div>
+ <button type="button" id="morePrices" hidden>Показати ще</button></div>
+</dialog>
+<dialog id="filters"><div class="dh"><b>Фільтри</b><button id="filterClose" aria-label="Закрити">✕</button></div>
+<div class="fl">
+      <label>Ціна, ₴<span class="row"><input class="f" id="minp" type="number" min="0" placeholder="від"><input class="f" id="maxp" type="number" min="0" placeholder="до"></span></label>
+      <label>Ціна за 1 кг / 1 л, ₴<span class="row"><input class="f" id="minu" type="number" min="0" placeholder="від"><input class="f" id="maxu" type="number" min="0" placeholder="до"></span></label>
+      <label>Знижка<select class="f" id="mind"><option value="">Будь-яка</option><option value="10">від 10%</option><option value="20">від 20%</option><option value="30">від 30%</option><option value="50">від 50%</option></select></label>
+      <label>Тип товару<select class="f" id="type"><option value="">Усі</option><option value="w">Вагові</option><option value="p">Фасовані</option></select></label>
+      <label id="endsw" hidden>Акція діє<select class="f" id="ends"><option value="">Будь-коли</option><option value="0">Сьогодні — останній день</option><option value="3">Ще до 3 днів</option><option value="7">Ще до тижня</option></select></label>
+      <label class="chk"><input class="f" id="sale" type="checkbox"> Лише зі знижкою</label>
+      <label class="chk"><input class="f" id="stock" type="checkbox"> Лише в наявності</label>
+      <label class="chk"><input class="f" id="drop" type="checkbox"> Подешевшало після оновлення</label>
+      <label class="chk"><input class="f" id="up" type="checkbox"> Подорожчало після оновлення</label>
+      <button id="reset">Скинути фільтри</button>
+    </div>
+<div class="apply"><button class="main" id="showProducts">Показати товари</button></div></dialog>
+<dialog id="guestDialog" aria-label="Керування доступом">
+ <div class="dh"><h2>Керування доступом</h2><button id="guestClose" aria-label="Закрити">×</button></div>
+
+ <div class="accessTabs"><button id="newAccess" aria-pressed="true">Запросити</button><button id="manageAccess" aria-pressed="false">Пристрої</button></div>
+ <div class="dialogBody">
+ <p id="guestStatus" role="status"></p>
+ <section id="invitePane">
+ <form id="guestForm">
+ <label>Ім’я або назва пристрою<input id="guestName" required maxlength="50" placeholder="Наприклад, Олег"></label>
+ <label class="chk" id="adminOption" hidden><input type="checkbox" id="inviteAdmin"><span>Адмін · мій пристрій<small>Спільний профіль із ПК та керування гостями</small></span></label>
+ <small id="adminHint" hidden>Відкрийте посилання лише на своєму пристрої. Воно дає повний доступ до профілю ПК.</small>
+ <small id="guestHint">Гість матиме власний магазин, кошик, меню та запаси. Реєстрація не потрібна.</small>
+ <label>Код пристрою (лише для Tailscale)<input id="guestCode" maxlength="10" autocomplete="off" placeholder="10 символів"></label>
+ <div id="accessTime"><label for="guestDuration">Термін доступу</label>
+ <div style="display:flex;align-items:center;gap:8px">
+ <input aria-label="Тривалість" id="guestDuration" required type="number" value="1" min="1" max="525600" style="min-width:0">
+ <select id="guestUnit" aria-label="Одиниця часу"><option value="1">хвилин</option><option value="60" selected>годин</option><option value="1440">днів</option></select>
+ </div>
+ <label class="chk"><input type="checkbox" id="guestForever"> Безстроково</label>
+ <small id="guestUntil"></small></div>
+ <button id="createInvite" class="main" style="width:100%;margin-top:12px">Створити посилання</button>
+ <button type="button" id="grantCode" hidden>Надати доступ за кодом</button>
+ </form>
+ <div id="linkBox" hidden><label><span id="linkRole"></span><input readonly id="inviteUrl"></label>
+ <button id="copyInvite">Копіювати посилання</button><small>Скопіюйте до закриття вікна. Посилання діятиме лише в першому браузері, де його відкриють.</small></div>
+ </section>
+ <section id="devicesPane" hidden>
+ <form id="renewForm" hidden><b id="renewName"></b><div id="renewTime"></div>
+ <button class="main">Зберегти</button> <button type="button" id="cancelRenew">Скасувати</button></form>
+ <div id="guestList"></div></section></div>
+</dialog>
+<dialog id="planner" aria-label="Меню та покупки">
+ <div class="bar"><button id="newMenu">План меню</button><button id="drafts">Чернетки</button><button id="mealCalendar">Календар</button><button id="past">Історія</button><button id="exitMenu" aria-label="Закрити">✕</button></div>
+ <article>
+ <form id="params">
+ <div class="planIntro"><h3>План на закупівлю</h3><button id="browseRecipes" type="button"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>Рецепти</button></div>
+ <p id="planStore"></p>
+ <div id="editBanner" hidden>Редагування чернетки <button id="cancelEdit" type="button">Скасувати</button></div>
+ <button type="button" id="resumeMenu" hidden>Відкрити останній розрахунок профілю</button>
+ <div class="fields planFields">
+ <label>Бюджет, ₴<input name="budget" type="number" required min="0" step="0.01" max="1000000" value="1500"></label>
+ <label>Днів<input name="days" type="number" required min="1" max="31" value="7"></label>
+ <label>Прийомів на день<input name="meals" type="number" required min="1" max="5" value="3"></label>
+ <label>Людей<input name="people" type="number" required min="1" max="10" value="2"></label>
+ </div>
+ <div class="fields planDays">
+ <label>Перший день меню<input id="startDate" name="startDate" type="date" required min="2000-01-01" max="2099-12-31"></label>
+ <label>Як часто готувати
+ <select name="batch" id="batch"><option value="3">На 2–3 дні вперед</option><option value="2">На 2 дні вперед</option><option value="1">Щодня</option></select></label>
+ </div>
+ <label><input type="checkbox" name="subs" checked> Замінювати відсутні товари аналогами</label>
+ <details><summary id="excludeTitle">Виключити з меню</summary>
+ <div id="excludeGroups"></div></details>
+ <details id="supplies"><summary id="supplyCount">Домашні запаси</summary>
+ <label>Додати продукт<input type="search" autocomplete="off" id="homeSearch" placeholder="Назва товару або інгредієнта"></label>
+ <div id="homeResults"></div>
+ <div id="homeEditor" hidden>
+ <b id="homeTitle"></b>
+ <label>Враховувати в рецептах як<select id="homeMatch"></select></label>
+ <small id="homeBalance"></small>
+ <div class="homeAmount"><input aria-label="Кількість" id="homeQty" inputmode="decimal" type="number" min="0.000001" step="any" placeholder="Скільки є?"><select aria-label="Одиниця" id="homeUnit"></select></div>
+ <button type="button" class="main" id="homeSave">Додати</button>
+ <button type="button" id="homeCancel">Скасувати</button>
+ </div>
+ <div id="pantryList"></div>
+ <p role="status" id="pantryStatus"></p>
+ </details>
+ <details><summary>Уточнити розмір упаковок</summary><small>Перевірте орієнтовну кількість в одній упаковці.</small><div class="fields" id="packs"></div></details>
+ <button class="main" id="build">Розрахувати меню</button>
+ </form>
+ <div id="result" aria-live="polite"></div>
+ </article>
+</dialog>
+<dialog id="cookbook" class="kWindow" aria-labelledby="bookTitle">
+ <div class="kHeader">
+  <span class="kMark"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>
+  <div><h2 id="bookTitle">Книга рецептів</h2><small id="bookStore"></small></div>
+  <button type="button" class="kClose" aria-label="Закрити книгу рецептів">×</button>
+ </div>
+ <div class="kScroll">
+  <div class="bookTools">
+   <label class="bookSearch"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="recipeQuery" placeholder="Страва або інгредієнт" aria-label="Пошук за стравою або інгредієнтом" autocomplete="off"></label>
+   <button id="savedOnly" aria-pressed="false" aria-label="Збережені рецепти" title="Збережені рецепти"><svg class="ico" aria-hidden="true"><use href="#i-bookmark"/></svg><span id="starCount">0</span></button>
+   <button id="recipeFilters" aria-label="Фільтри рецептів" aria-controls="bookFilters" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-filter"/></svg><span>Фільтри</span></button>
+  </div>
+  <div id="bookFilters" hidden>
+   <label><input id="inStore" type="checkbox"> Лише доступні</label>
+   <label><input id="fromHome" type="checkbox"> Усе є вдома</label>
+   <label><input id="quickOnly" type="checkbox"> До 20 хвилин</label>
+   <label><input id="batchOnly" type="checkbox"> На 2–3 дні</label>
+   <label><input id="newOnly" type="checkbox"> Нові рецепти</label>
+   <label><input id="simpleOnly" type="checkbox"> До 5 продуктів</label>
+   <label id="exclusionFilter" hidden><input id="respectGroups" type="checkbox" checked> <span></span></label>
+  </div>
+  <div id="bookCategories" role="group" aria-label="Прийом їжі">
+   <button data-category="" aria-pressed="true">Усі</button>
+   <button data-category="сніданок" aria-pressed="false">Сніданки</button>
+   <button data-category="обід" aria-pressed="false">Обіди</button>
+   <button data-category="вечеря" aria-pressed="false">Вечері</button>
+  </div>
+  <div class="bookOptions">
+   <span id="bookCount" role="status"></span>
+   <button id="bookReset" hidden>Скинути</button>
+   <select id="bookPortions" aria-label="Кількість порцій"></select>
+   <select id="bookSort" aria-label="Сортування рецептів">
+    <option value="stock">За наявністю</option><option value="cheap">Спочатку дешевші</option>
+    <option value="fast">Спочатку швидші</option><option value="title">За назвою</option>
+   </select>
+  </div>
+  <div id="bookCards"></div>
+ </div>
+</dialog>
+<dialog id="recipeDetail" class="kWindow" aria-labelledby="dishTitle">
+ <div class="kHeader"><div><small id="dishMeta"></small><h2 id="dishTitle"></h2></div><button class="kClose" aria-label="Закрити рецепт">×</button></div>
+ <div class="kScroll" id="dishContent"></div>
+ <div id="dishFooter" class="kFooter"></div>
+</dialog>
+<dialog id="swapDish" class="kWindow" aria-labelledby="swapTitle">
+ <div class="kHeader"><div><h2 id="swapTitle">Заміна страви</h2><small id="swapSubtitle"></small></div><button class="kClose" aria-label="Закрити заміни">×</button></div>
+ <div class="kScroll" id="swapContent"></div>
+</dialog>
+<main class="wrap">
+<aside><h2>Категорії</h2>
+<button id="chooseCategory" aria-haspopup="dialog" aria-controls="categorySheet">
+ <svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>
+ <span>Категорії</span><strong id="currentCategory">Усі товари</strong>
+ <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg>
+</button><nav id="cats"></nav></aside>
+<section class="catalog">
+<section class="menuFeature" id="menuFeature" aria-labelledby="featureTitle">
+ <div class="featureText">
+  <h2 id="featureTitle">Що приготуємо?</h2>
+  <p>Сплануйте меню за бюджетом і отримайте список покупок.</p>
+  <div class="featureButtons">
+   <button id="featurePlan"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg>Скласти меню</button>
+   <button id="featureBook">До рецептів</button>
+  </div>
+ </div>
+ <div class="featureArt" aria-hidden="true">
+  <!-- Photo: https://www.pexels.com/photo/bowl-of-soup-on-a-cutting-board-18743153/ -->
+  <img src="/pasta.webp?v=18743153" alt="" fetchpriority="high" width="1200" height="900">
+ </div>
+</section>
+<div class="tools">
+<h1 id="heading">Каталог</h1><span id="count"></span>
+<button id="openFilters"><svg class="ico" aria-hidden="true"><use href="#i-filter"/></svg>Фільтри<span id="filterCount"></span></button>
+<label class="sort"><svg class="ico" aria-hidden="true"><use href="#i-sort"/></svg><select id="sort" class="f" aria-label="Сортування">
+    <option value="everyday">На щодень</option><option value="">За назвою</option><option value="price">Ціна: спочатку дешевші</option><option value="price_d">Ціна: спочатку дорожчі</option>
+    <option value="unit">Дешевше за 1 кг / 1 л</option><option value="unit_d">Дорожче за 1 кг / 1 л</option>
+    <option value="disc">Більша знижка</option><option value="ends">Акція скоро закінчується</option><option value="drop">Найбільше подешевшали</option><option value="up">Найбільше подорожчали</option>
+  </select></label>
+</div>
+<div id="empty" hidden></div><div id="grid"></div><button id="more" hidden>Показати ще</button>
+</section>
+</main>
+<div id="shade" hidden></div>
+<div id="drawer" hidden>
+  <div class="dh"><b>Кошик</b><button id="dclose" aria-label="Закрити">✕</button></div>
+  <div id="dlist"></div>
+  <div class="df"><div id="dsave" class="u"></div><div class="dt"><span>Разом</span><b id="dtotal"></b></div><a class="shopLink" href="/shop.html#cart">До списку в магазині</a><button id="dclear">Очистити кошик</button></div>
+</div>
+
+<dialog id="dlg">
+  <div class="dh"><h2>Оберіть мережу</h2><button id="close" aria-label="Закрити">×</button></div><div class="dialogBody">
+  <div class="networks"><button id="returnSilpo">Сільпо</button><button onclick="pick('atb')">АТБ</button><button onclick="pick('klass')">КЛАСС</button></div>
+  <p class="u" id="profileHint"></p><p id="savedSilpo" class="u" hidden></p>
+  <p class="u">Ціни онлайн-каталогів можуть відрізнятися від цін у вашому магазині.</p>
+  <h3>Сільпо · адреса магазину</h3>
+  <div id="recentStores"></div>
+  <input id="bq" placeholder="Місто і вулиця, напр.: Харків Павлова Академіка" autocomplete="off">
+  <div id="res"></div>
+  <p id="err" class="u" style="color:var(--sale)"></p>
+  <details><summary class="u">Ввести ID вручну</summary>
+    <input id="man" placeholder="UUID магазину або адреса запиту">
+    <input id="adr" placeholder="Підпис (адреса)">
+    <button id="manok">Зберегти</button></details>
+  </div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+let cat="",off=0,timer;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const j=async(u,o)=>(await fetch(u,o)).json();
+const money=n=>n.toFixed(2).replace(".",",")+" ₴";
+const dm=d=>d.slice(8,10)+"."+d.slice(5,7);
+
+const noPhoto='<svg class="ico noPhoto" viewBox="0 0 24 24" role="img" aria-label="Фото відсутнє"><path d="M3 3l18 18M9 5l1-2h4l2 3h4a2 2 0 0 1 2 2v10M5 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14M9.3 9.3a4 4 0 0 0 5.4 5.4M12 9a4 4 0 0 1 4 4"/></svg>';
+function productPhoto(src,lazy=false){
+  if(!src?.trim()||/\/image\/none\.webp(?:[?#]|$)/i.test(src))return noPhoto;
+  return `<img ${lazy?'loading="lazy"':''} src="${esc(src)}" alt="" onerror="this.outerHTML=noPhoto">`;
+}
+const IMINUS='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const IPLUS='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const fav=new Set(),cartq={},cartItems=new Map(),byId=new Map();let tab="";
+const f1=n=>String(Math.round(n*100)/100).replace(".",",");
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+function packLabel(p){
+  if(p.weighted) return "";
+  let v=p.pack,u=p.unit;
+  if(!v){const m=/(\d+(?:[.,]\d+)?)\s*(кг|г|мл|л)(?![а-яіїє])/i.exec(p.title);
+    if(m){const k=m[2].toLowerCase();v=parseFloat(m[1].replace(",","."))*((k==="кг"||k==="л")?1000:1);u=(k==="кг"||k==="г")?"кг":"л"}}
+  if(!v) return "";
+  return u==="л"?(v>=1000?f1(v/1000)+" л":f1(v)+" мл"):(v>=1000?f1(v/1000)+" кг":f1(v)+" г");
+}
+function unitLine(p){
+  if(p.weighted) return p.unit_price?`${money(p.unit_price)} за 1 кг`:"";
+  if(!p.unit_price) return "";
+  return p.unit==="л"?`≈ ${money(p.unit_price)} за 1 л`:`≈ ${money(p.unit_price/10)} за 100 г`;
+}
+const qtyTxt=(p,q)=>p.weighted?f1(q/1000)+" кг":q+" шт";
+function tile(p){
+  byId.set(p.id,p);
+  const d=p.old?Math.round((1-p.price/p.old)*100):0,q=cartq[p.id],pk=packLabel(p),id=esc(p.id);
+  const per=p.weighted&&p.ratio?` <span class="u">/ ${esc(p.ratio)}</span>`:"";
+  const ch=p.prev&&p.prev!==p.price?`<div class="u" style="color:${p.price<p.prev?"var(--ok)":"var(--sale)"}">${p.price<p.prev?"↓":"↑"} було ${money(p.prev)}</div>`:"";
+  const ctl=!q?`<button class="cp add" data-id="${id}" aria-label="Додати у кошик">${IPLUS}</button>`:`<div class="qty tq"><button class="cm" data-id="${id}" aria-label="Менше"${q?"":" disabled"}>${IMINUS}</button><span>${q?qtyTxt(p,q):""}</span><button class="cp" data-id="${id}" aria-label="Більше">${IPLUS}</button></div>`;
+  return `<div class="t${p.stock===0?" off":""}" data-id="${id}">${d?`<span class="b">−${d}%</span>`:""}
+  <button class="heart${fav.has(p.id)?" on":""}" data-id="${id}" aria-label="В обране" title="В обране"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button>
+  <a href="${esc(["atb","klass"].includes(p.branch)?p.slug:"https://silpo.ua/product/"+p.slug)}" ${["atb","klass"].includes(p.branch)?"":'aria-haspopup="dialog"'} target="_blank" rel="noopener">
+  <div class="photo">${productPhoto(p.img,true)}</div><h3>${esc(p.title)}</h3>
+  <div class="pk">${pk||""}</div></a>
+  <div class="pricing">
+  <div class="prices"><span class="p">${money(p.price)}</span>${p.old?`<span class="o">${money(p.old)}</span>`:""}${per}</div>
+  <div class="u unit">${p.stock===0?"Немає в наявності":unitLine(p)}</div>${p.until?`<div class="u">Акція діє до ${dm(p.until)}</div>`:""}${ch}</div><div class="actions"><button class="history" title="Історія цін" aria-label="Історія цін" data-id="${id}"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>${p.samples>1&&p.price===p.low?"Мін. за 90 днів":"Історія цін"}</button>${ctl}</div></div>`;
+}
+function updTabs(){const b=$("#tabfav");b.classList.toggle("on",tab==="fav");$("#homeTab").classList.toggle("active",tab!=="fav");$("#favTxt").textContent="Обране"+(fav.size?` · ${fav.size}`:"")}
+async function marks(){const m=await j("/api/marks");fav.clear();m.fav.forEach(x=>fav.add(x));updTabs()}
+async function setCart(id,q){
+  if(q>0)cartq[id]=q;else delete cartq[id];
+  await post("/api/cart",{id,qty:q});
+  const el=document.querySelector(`.t[data-id="${CSS.escape(id)}"]`),p=byId.get(id);
+  if(el&&p)el.outerHTML=tile(p);
+  loadCart();
+}
+async function loadCart(){
+  const d=await j("/api/cart");
+  Object.keys(cartq).forEach(k=>delete cartq[k]);cartItems.clear();
+  d.items.forEach(p=>{cartq[p.id]=p.qty;cartItems.set(p.id,p)});
+  $("#cartTxt").textContent=d.items.length?money(d.total):"Кошик";
+  $("#dlist").innerHTML=d.items.map(p=>`<div class="ci">${productPhoto(p.img)}<div>
+    <div class="ct">${esc(p.title)}</div><div class="u">${money(p.price)}${p.weighted&&p.ratio?" / "+esc(p.ratio):""}</div>
+    <div class="qty"><button class="dm" data-id="${esc(p.id)}" aria-label="Менше">${IMINUS}</button><span>${qtyTxt(p,p.qty)}</span><button class="dp" data-id="${esc(p.id)}" aria-label="Більше">${IPLUS}</button><button class="dx" data-id="${esc(p.id)}" title="Прибрати">✕</button></div></div>
+    <b>${money(p.cost)}</b></div>`).join("")||'<p class="u" style="padding:16px 0">Кошик порожній — додайте товари кнопкою «У кошик».</p>';
+  $("#dtotal").textContent=money(d.total);
+  $("#dsave").textContent=(d.save>0.005?`Економія завдяки знижкам: ${money(d.save)}. `:"")+(d.missing?`У цьому магазині немає ${d.missing} товарів з кошика.`:"");
+  $("#dclear").hidden=!d.items.length;
+}
+$("#grid").onclick=e=>{
+  const tileEl=e.target.closest(".t");
+  if(tileEl&&!e.target.closest("button,.qty")&&!e.ctrlKey&&!e.shiftKey&&!e.metaKey&&!e.altKey){
+    const item=byId.get(tileEl.dataset.id);
+    if(item&&!["atb","klass"].includes(item.branch)&&item.slug){
+      e.preventDefault();openProduct(item);return;
+    }
+  }
+  const hist=e.target.closest(".history");
+  if(hist)return showHistory(byId.get(hist.dataset.id));
+  const h=e.target.closest(".heart");
+  if(h){const id=h.dataset.id,on=!fav.has(id);on?fav.add(id):fav.delete(id);post("/api/fav",{id,on});updTabs();
+    if(tab==="fav"&&!on)h.closest(".t").remove();else h.classList.toggle("on",on);return}
+  const b=e.target.closest(".cp,.cm");if(!b)return;
+  const id=b.dataset.id,p=byId.get(id),step=p.weighted?100:1,cur=cartq[id]||0;
+  setCart(id,b.classList.contains("cp")?(cur?cur+step:(p.weighted?500:1)):Math.max(0,cur-step));
+};
+$("#dlist").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const id=b.dataset.id,p=cartItems.get(id),step=p&&p.weighted?100:1,cur=cartq[id]||0;
+  setCart(id,b.classList.contains("dx")?0:b.classList.contains("dp")?cur+step:Math.max(0,cur-step));
+};
+function drawer(open){$("#drawer").hidden=$("#shade").hidden=!open}
+$("#cartbtn").onclick=()=>drawer(true);
+$("#dclose").onclick=$("#shade").onclick=()=>drawer(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false)});
+$("#dclear").onclick=async()=>{await post("/api/cart/clear",{});await loadCart();document.querySelectorAll("#grid .t").forEach(el=>{const p=byId.get(el.dataset.id);if(p)el.outerHTML=tile(p)})};
+$("#tabfav").onclick=()=>{tab=tab==="fav"?"":"fav";updTabs();load(true);window.scrollTo(0,0)};
+$("#openFilters").onclick=()=>$("#filters").showModal();
+$("#filterClose").onclick=$("#showProducts").onclick=()=>{
+  $("#filters").close();
+  if(timer)load(true);
+};
+$("#homeTab").onclick=()=>{tab="";cat="";$("#q").value="";$("#sort").value="everyday";updTabs();loadCats();$("#reset").click();window.scrollTo(0,0)};
+function qs(){
+  const u=new URLSearchParams({offset:off});if(cat)u.set("cat",cat);if(tab==="fav")u.set("fav","1");
+  document.querySelectorAll(".f").forEach(e=>{const v=e.type==="checkbox"?(e.checked?"1":""):e.value;if(v)u.set(e.id,v)});
+  return u;
+}
+const catalogKey=themeKey+":catalog";
+let currentBranch="";
+function catalogView(){
+  const top=getComputedStyle($("header")).position==="sticky"?$("header").getBoundingClientRect().bottom:0;
+  const anchor=[...document.querySelectorAll("#grid .t")].find(el=>el.getBoundingClientRect().bottom>top);
+  return {branch:currentBranch,cat,tab,off,y:scrollY,anchor:anchor?.dataset.id,top:anchor?.getBoundingClientRect().top,
+    side:$("aside").scrollTop,left:$("#cats").scrollLeft,
+    fields:Object.fromEntries([...document.querySelectorAll(".f")].map(el=>[el.id,el.type==="checkbox"?el.checked:el.value]))};
+}
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a");
+  if(!a||a.pathname!=="/shop.html"||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const view=catalogView();
+  history.replaceState({...history.state,catalogView:view},"");
+  sessionStorage.setItem(catalogKey,JSON.stringify(view));
+},true);
+window.addEventListener("pageshow",e=>{if(e.persisted)sessionStorage.removeItem(catalogKey)});
+function positionCatalog(view){
+  $("aside").scrollTop=view.side;
+  $("#cats").scrollLeft=view.left;
+  const card=view.anchor&&document.querySelector('#grid .t[data-id="'+CSS.escape(view.anchor)+'"]');
+  window.scrollTo(0,card?scrollY+card.getBoundingClientRect().top-view.top:view.y);
+}
+let ticket=0;
+async function load(reset,view=null){
+  const requestId=++ticket;
+  clearTimeout(timer);
+  timer=0;
+  $("#more").disabled=true;
+  $("#grid").setAttribute("aria-busy","true");
+  if(reset){off=0;byId.clear();$("#grid").replaceChildren();$("#empty").hidden=true}
+  let r;
+  do{
+    const query=qs();
+    if(view)query.set("limit",Math.min(300,Math.max(60,view.off-off)));
+    try{
+      r=await j("/api/products?"+query);
+      if(!Array.isArray(r.items))throw Error();
+    }catch{
+      if(requestId!==ticket)return;
+      $("#grid").removeAttribute("aria-busy");
+      $("#empty").textContent="Не вдалося завантажити товари. Перевірте з’єднання.";
+      $("#empty").hidden=false;
+      $("#more").textContent="Спробувати ще";
+      $("#more").disabled=$("#more").hidden=false;
+      return;
+    }
+    if(requestId!==ticket)return;
+    $("#grid").insertAdjacentHTML("beforeend",r.items.map(tile).join(""));
+    off+=r.items.length;
+  }while(view && off<view.off && off<r.total && r.items.length);
+  $("#heading").textContent=tab==="fav"?"Обране":cat||"Каталог";
+  $("#count").textContent=r.total.toLocaleString("uk");
+  const n=[...document.querySelectorAll("#filters .f")].filter(x=>x.type==="checkbox"?x.checked:x.value).length;
+  $("#filterCount").textContent=n||"";
+  $("#menuFeature").hidden=!!(n||cat||tab||$("#q").value.trim()||$("#sort").value!=="everyday");
+  $("#showProducts").textContent="Показати товари · "+r.total.toLocaleString("uk");
+  $("#empty").hidden=!!r.total;
+  $("#empty").textContent=r.total?"":tab==="fav"?"В обраному поки нічого немає — натисніть ♥ на товарі":"Нічого не знайдено — змініть фільтри або оновіть базу";
+  $("#more").hidden=off>=r.total;
+  $("#more").disabled=false;
+  $("#more").textContent="Показати ще";
+  $("#grid").removeAttribute("aria-busy");
+  if(view)positionCatalog(view);
+}
+async function loadCats(){
+  const c=await j("/api/categories");
+  const all=c.reduce((s,x)=>s+x.n,0);
+  const icons={"Усі товари":"grid","Фрукти, овочі":"apple","Молочні продукти та яйця":"milk","Хліб та випічка":"bread","М'ясо":"meat","Риба":"fish","Сири":"cheese","Бакалія і консерви":"box","Готові страви і кулінарія":"bowl","Ковбаси і м'ясні делікатеси":"meat","Заморожена продукція":"ice","Кава, чай":"cup","Напої":"drop","Здорове харчування":"leaf","Алкоголь":"wine","Для дому":"home","Сільпо PETS":"heart","Квіти, товари для саду та городу":"leaf"};
+  const order=x=>Object.keys(icons).indexOf(x.cat)+1||100;
+  $("#cats").innerHTML=[{cat:"",n:all},...c.sort((a,b)=>order(a)-order(b))].map(x=>{
+    const label=x.cat||"Усі товари";
+    return `<button data-c="${esc(x.cat)}" class="${x.cat===cat?"on":""}"><svg class="ico" aria-hidden="true"><use href="#i-${icons[label]||'bag'}"/></svg>${esc(label)} <small>${x.n.toLocaleString("uk")}</small></button>`;
+  }).join("");
+  $("#currentCategory").textContent=cat||"Усі товари";
+  if($("#categorySheet").open)renderCategoryList();
+}
+const sheet=$("#categorySheet"),categorySearch=$("#findCategory");
+function filterCategories(){
+  const words=categorySearch.value.trim().toLowerCase().split(/\s+/);
+  let matches=0;
+  for(const row of $("#categoryList").children){
+    const name=(row.dataset.c||"Усі товари").toLowerCase();
+    row.hidden=!words.every(word=>name.includes(word));
+    if(!row.hidden)matches++;
+  }
+  $("#noCategory").hidden=!!matches;
+  sheet.querySelector(".dialogBody").scrollTop=0;
+}
+function renderCategoryList(){
+  $("#categoryList").innerHTML=$("#cats").innerHTML;
+  for(const row of $("#categoryList").children)row.setAttribute("aria-pressed",row.dataset.c===cat);
+  filterCategories();
+}
+categorySearch.oninput=filterCategories;
+$("#chooseCategory").onclick=()=>{
+  categorySearch.value="";
+  renderCategoryList();
+  sheet.showModal();
+  $("#categoryList .on")?.scrollIntoView({block:"nearest"});
+};
+matchMedia("(max-width:850px)").addEventListener("change",()=>sheet.close());
+$("#categoryList").onclick=$("#cats").onclick=e=>{
+  const a=e.target.closest("button[data-c]");
+  if(!a)return;
+  cat=a.dataset.c;
+  if(sheet.open)sheet.close();
+  $("#currentCategory").textContent=cat||"Усі товари";
+  document.querySelectorAll("#cats button").forEach(x=>x.classList.toggle("on",x.dataset.c===cat));
+  load(true);window.scrollTo(0,0);
+};
+document.querySelectorAll(".f").forEach(e=>e.addEventListener(e.tagName==="SELECT"||e.type==="checkbox"?"change":"input",
+  ()=>{
+    clearTimeout(timer);
+    ticket++;
+    $("#more").disabled=true;
+    $("#showProducts").textContent="Показати товари";
+    timer=setTimeout(()=>load(true),250);
+  }));
+$("#reset").onclick=()=>{document.querySelectorAll(".f").forEach(e=>{if(e.id==="q"||e.id==="sort")return;if(e.type==="checkbox")e.checked=false;else e.value=""});load(true)};
+$("#more").onclick=()=>load(false);
+
+async function refresh(){
+  const s=await j("/api/state");
+  currentBranch=s.branch;
+  const saved=s.silpo;
+  $("#profileHint").textContent=window.pcAdmin?"Адмін · спільний магазин і дані з ПК":(window.guestProfile?"Гостьовий профіль":window.deviceProfile?"Особистий профіль пристрою":"Профіль ПК")+(window.localPC?"":" · Вибір магазину діє лише тут");
+  const active=s.branch&&!["atb","klass"].includes(s.branch)?"silpo":s.branch;
+  document.querySelectorAll(".networks button").forEach((b,i)=>b.setAttribute("aria-pressed",["silpo","atb","klass"][i]===active));
+  $("#recentStores").replaceChildren();
+  for(const addr of (s.recent||[]).filter(a=>a.id!==saved?.id)){
+    const btn=document.createElement("button");
+    btn.textContent=addr.label;
+    btn.onclick=()=>pick(addr.id,addr.label);
+    $("#recentStores").append(btn);
+  }
+  $("#savedSilpo").hidden=!saved;
+  $("#savedSilpo").textContent=saved?"Сільпо · "+saved.label:"";
+  $("#returnSilpo").onclick=()=>saved?pick(saved.id,saved.label):$("#bq").focus();
+  $("#store").textContent=s.branch?(["atb","klass"].includes(s.branch)?"":"Сільпо · ")+s.label:"Оберіть магазин";
+  $("#endsw").hidden=!s.has_until;
+  $("#sort option[value=ends]").disabled=!s.has_until;
+  const p=s.progress,i=$("#info");
+  i.className=p.error?"err":"";
+  i.textContent=p.error?"Помилка: "+p.error:p.running?`Оновлення ${p.total?p.done+"/"+p.total+" · ":""}${p.msg}`:
+    p.msg&&p.msg.startsWith("Готово")?p.msg:
+    s.updated?`У базі ${s.count} товарів · оновлено ${new Date(s.updated*1000).toLocaleString("uk")}`:
+    s.branch?"База порожня — натисніть «Оновити базу»":"";
+  i.title=i.textContent;
+  if(s.updated&&!p.error&&!p.running)i.textContent="Оновлено "+new Date(s.updated*1000).toLocaleString("uk",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  $("#upd").disabled=p.running;
+  $("#fastKlass").hidden=s.branch!=="klass"||p.running;
+  $("#upd").title=s.branch==="klass"?"Оновити через API":"Оновити базу";
+  $("#stopScan").hidden=!p.running||!["atb","klass"].includes(s.branch);
+  $("#stopScan").disabled=!!p.cancel;
+  if(p.running&&p.cancel)i.textContent="Зупиняємо оновлення…";
+  $("#info").classList.toggle("running",p.running);
+  return s;
+}
+let pollTimer;
+async function poll(){
+  clearTimeout(pollTimer);
+  const s=await refresh();
+  if(s.progress.running) return pollTimer=setTimeout(poll,1200);
+  const view=catalogView();
+  await Promise.all([marks(),loadCart(),loadCats()]);
+  await load(true,view);saveSnapshot(s);
+}
+$("#stopScan").onclick=async()=>{await post("/api/update/stop",{});poll()};
+$("#fastKlass").onclick=()=>startUpdate(true);
+$("#upd").onclick=()=>startUpdate(false);
+async function startUpdate(fast){
+  const r=await post("/api/update",{fast});
+  if(!r.ok){$("#info").className="err";$("#info").textContent=(await r.json()).error;return}
+  poll();
+};
+
+for(const modal of document.querySelectorAll("dialog")){
+  const outside=e=>{
+    const r=modal.getBoundingClientRect();
+    return e.target===modal && (e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom);
+  };
+  let startedOutside=false;
+  modal.addEventListener("pointerdown",e=>{startedOutside=outside(e)});
+  modal.addEventListener("click",e=>{
+    if(startedOutside&&outside(e))modal.close();
+    startedOutside=false;
+  });
+}
+const dlg=$("#dlg");
+async function pick(id,label){
+  clearTimeout(pollTimer);
+  const r=await fetch("/api/branch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,label})});
+  if(!r.ok){$("#err").textContent=(await r.json()).error;return}
+  $("#err").textContent="";dlg.close();cat="";localStorage.removeItem((window.deviceProfile||"")+"tripData");
+  await Promise.all([marks(),loadCart(),loadCats(),load(true)]);
+  if(!(await j("/api/state")).count)await $("#upd").onclick();else poll();
+}
+async function find(){
+  const r=await j("/api/branches?q="+encodeURIComponent($("#bq").value));
+  $("#res").innerHTML=r.error?`<p class="u">Не вдалося отримати список: ${esc(r.error)}</p>`:
+    r.items.map((b,k)=>`<div data-k="${k}">${esc(b.label)}</div>`).join("")||`<p class="u">Нічого не знайдено</p>`;
+  $("#res").onclick=e=>{const d=e.target.closest("div[data-k]");if(d){const b=r.items[d.dataset.k];pick(b.id,b.label)}};
+}
+let bt;$("#bq").oninput=()=>{clearTimeout(bt);bt=setTimeout(find,300)};
+$("#store").onclick=()=>{dlg.showModal();$("#returnSilpo").focus();find()};
+$("#close").onclick=()=>dlg.close();
+$("#manok").onclick=()=>{const v=$("#man").value.trim();if(v)pick(v,$("#adr").value.trim()||"Магазин "+v.slice(0,8))};
+
+const initialState=refresh();
+if(window.pcAdmin||window.localPC){
+ let lastSync,busySync=false;
+ async function syncProfile(){
+   if(document.hidden||busySync)return;
+   busySync=true;
+   try{
+   await initialState;
+   const state=await j("/api/profile-sync");
+   const old=lastSync;
+   if((state.branch||"")!==currentBranch){
+     if(!document.querySelector("dialog[open]"))location.reload();
+     return;
+   }
+   lastSync=state;
+   if(old&&(old.recipes!==state.recipes||old.pantry!==state.pantry))
+     document.dispatchEvent(new CustomEvent("kitchen-sync"));
+   if(old&&(old.menu!==state.menu||old.draft!==state.draft||old.pantry!==state.pantry))
+     document.dispatchEvent(new CustomEvent("profile-menu",{detail:{old,state}}));
+   if(old&&old.marks===state.marks)return;
+   await Promise.all([marks(),loadCart()]);
+   for(const el of document.querySelectorAll("#grid .t")){
+     const p=byId.get(el.dataset.id);if(p)el.outerHTML=tile(p);
+   }
+   }catch{}finally{busySync=false}
+ }
+ document.addEventListener("visibilitychange",syncProfile);
+ setInterval(syncProfile,5000);
+ syncProfile();
+}
+(async()=>{
+  const s=await initialState;
+  const saved=JSON.parse(sessionStorage.getItem(catalogKey)||"null")||history.state?.catalogView;
+  sessionStorage.removeItem(catalogKey);
+  if(!s.branch){dlg.showModal();find();return}
+  const view=saved?.branch===s.branch?saved:null;
+  if(view){
+    cat=view.cat;tab=view.tab;
+    document.querySelectorAll(".f").forEach(el=>{
+      if(el.id in view.fields)el[el.type==="checkbox"?"checked":"value"]=view.fields[el.id];
+    });
+  }
+  await Promise.all([marks(),loadCart(),loadCats()]);
+  await load(true,view);
+  if(s.progress.running)poll();else saveSnapshot(s);
+})();
+$("#theme").value=localStorage.getItem(themeKey)||"auto";
+$("#theme").onchange=e=>{localStorage.setItem(themeKey,e.target.value);applyTheme()};
+let installPrompt;
+const installButton=$("#install");
+installButton.onclick=async()=>{
+  if(installPrompt){
+    const prompt=installPrompt;installPrompt=null;
+    await prompt.prompt();
+    if((await prompt.userChoice).outcome==="accepted")installButton.hidden=true;
+    return;
+  }
+  alert("Відкрийте меню ⋮ → Відкрити в Chrome. Потім у Chrome виберіть ⋮ → Додати на головний екран → Встановити. Використовуйте той самий профіль браузера, де активували посилання.");
+};
+window.addEventListener("appinstalled",()=>installButton.hidden=true);
+window.addEventListener("beforeinstallprompt",e=>{
+  if(window.guestProfile&&!window.permanentGuest){e.preventDefault();return}
+  e.preventDefault();$("#install").hidden=false;
+  installPrompt=e;
+});
+if((!window.guestProfile||window.permanentGuest)&&"serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>$("#cached").textContent="Офлайн недоступний");
+async function saveSnapshot(s){
+  if(window.guestProfile)return;
+  if(!s.count||!("caches" in window))return;
+  try{
+    const cache=await caches.open("catalog-v2"),key=s.branch+"/"+s.updated;
+    if((await cache.match("/offline-data"))?.headers.get("X-Version")!==key){
+      const res=await fetch("/api/snapshot");
+      if(!res.ok)throw Error();
+      const data=await res.json();
+      if(data.branch!==s.branch||data.updated!==s.updated)return;
+      data.label=s.label;
+      await cache.put("/offline-data",new Response(JSON.stringify(data),{headers:{"X-Version":key}}));
+    }
+    $("#cached").textContent="Доступно офлайн";
+  }catch{$("#cached").textContent="Копію не оновлено"}
+}
+</script>
+<script src="/prices.js"></script>
+<script src="/product.js"></script>
+<script src="/kitchen.js"></script>
+<script src="/menu.js"></script>
+<script>
+(()=>{
+ const format=t=>new Date(t*1000).toLocaleString("uk");
+ if(window.guestProfile){
+   if(window.permanentGuest||window.pcAdmin){
+     const strip=document.createElement("div");
+     strip.className="wrap phoneAccess";
+     $(".meta").after(strip);
+     if(window.pcAdmin){
+       const label=document.createElement("b");
+       label.textContent="Адмін · профіль ПК";
+       strip.append(label);
+     }
+     strip.append(installButton);
+     installButton.textContent="Встановити";
+     installButton.setAttribute("aria-label","Встановити застосунок");
+     installButton.hidden=!window.permanentGuest||matchMedia("(display-mode: standalone)").matches;
+   }
+   if(!window.pcAdmin){
+   $("#upd").title="Оновити мій каталог";
+   $("#upd").insertAdjacentHTML("beforeend","<span>Оновити</span>");
+   $("#dlg h2").textContent="Ваш магазин";
+
+   initialState.then(s=>{
+     $("#guestBadge").hidden=false;
+     $("#guestBadge").textContent="Гість · "+s.guest.name+" № "+s.guest.profile.slice(0,6)+(s.guest.permanent?" · безстроково":" · до "+format(s.guest.deadline));
+   });
+   return;
+   }
+ }
+ const dlg=$("#guestDialog"),form=$("#guestForm"),msg=$("#guestStatus");
+ const adminBox=$("#inviteAdmin");
+ const body=dlg.querySelector(".dialogBody"), timeFields=$("#accessTime");
+ const renewForm=$("#renewForm");
+ let editing=null;
+ function cancelRenew(){
+   editing=null;
+   renewForm.hidden=true;
+   $("#createInvite").before(timeFields);
+ }
+ function switchPane(manage){
+   cancelRenew();
+   $("#invitePane").hidden=manage;
+   $("#devicesPane").hidden=!manage;
+   $("#newAccess").setAttribute("aria-pressed",!manage);
+   $("#manageAccess").setAttribute("aria-pressed",manage);
+   body.scrollTop=0;
+   msg.textContent="";
+ }
+ $("#newAccess").onclick=()=>switchPane(false);
+ $("#manageAccess").onclick=()=>switchPane(true);
+ $("#cancelRenew").onclick=cancelRenew;
+ renewForm.oninput=preview;
+ renewForm.onsubmit=e=>{e.preventDefault();if(editing)change("renew",editing.id,editing.name)};
+ $("#adminOption").hidden=!window.localPC;
+ adminBox.onchange=()=>{
+   $("#adminHint").hidden=!adminBox.checked;
+   $("#guestHint").hidden=adminBox.checked;
+   toggle.hidden=adminBox.checked;
+   if(adminBox.checked)code.parentElement.hidden=$("#grantCode").hidden=true;
+   $("#createInvite").textContent=adminBox.checked?"Створити посилання для мого пристрою":"Створити посилання";
+   $("#grantCode").disabled=adminBox.checked;
+ };
+ const minutes=()=>Number($("#guestDuration").value)*Number($("#guestUnit").value);
+ function preview(){
+   const permanent=$("#guestForever").checked;
+   $("#guestDuration").disabled=$("#guestUnit").disabled=permanent;
+   $("#guestUntil").textContent=permanent?"До відкликання · доступне встановлення застосунку":"До "+format(Date.now()/1000+minutes()*60);
+ }
+ form.oninput=preview;
+ async function list(){
+   const rows=await j("/api/guests");
+   $("#manageAccess").textContent="Пристрої · "+rows.length;
+   $("#guestList").innerHTML=rows.map(x=>{
+     const active=x.permanent||x.deadline>Date.now()/1000;
+     return `<div class="accessCard"><b>${esc(x.name)}</b> <small>№ ${esc(x.profile.slice(0,6))}</small>
+     <small>${x.kind==="pending"?"Ще не відкрито · права діятимуть після входу":x.kind==="active"?"Пристрій підключено":"Tailscale"}</small>
+     ${window.localPC&&x.kind!=="device"?`<label class="chk"><input type="checkbox" data-pc="${x.profile}" ${x.admin?"checked":""}> Адмін · спільний профіль ПК</label>`:x.admin?"<b>Адмін · профіль ПК</b>":""}
+     <p>${x.permanent?"Безстроково · можна встановити застосунок":active?"До "+format(x.deadline):x.deadline?"Термін минув":"Доступ відкликано"}</p>
+     ${x.activity?.length?`<details><summary>Остання активність · ${format(x.activity[0].last)}</summary>
+       <small>До 14 активних днів. Новий візит після 30 хв бездіяльності або на початку доби.</small>
+       ${x.activity.map(a=>`<p>${format(a.first)} – ${new Date(a.last*1000).toLocaleTimeString("uk")} · Візитів: ${a.visits}</p>`).join("")}</details>`:"<p>Активності ще не зафіксовано</p>"}
+     <div class="accessActions" ${x.admin&&!window.localPC?"hidden":""}><button data-action="renew" data-id="${x.profile}">${active?"Змінити термін":"Надати знову"}</button>
+     ${!x.permanent?`<button data-action="forever" data-id="${x.profile}">Надати назавжди</button>`:""}
+     <button data-action="delete" data-id="${x.profile}" style="color:var(--sale)">Видалити профіль</button>
+     ${active?`<button data-action="revoke" data-id="${x.profile}">Відкликати</button>`:""}</div></div>`;
+   }).join("")||"Гостьових профілів поки немає.";
+ }
+ async function change(action,profile,name){
+   const duration=minutes();
+   const admin=action==="invite"&&adminBox.checked;
+   const permanent=action==="forever"||$("#guestForever").checked;
+   if(action==="forever")action="renew";
+   if(action==="delete"&&!confirm("Видалити профіль «"+name+"»? Усі його покупки, історію, запаси, каталоги й статистику буде видалено без можливості відновлення."))return;
+   if(action==="renew"&&!confirm("Надати «"+name+"» доступ "+(permanent?"назавжди з правом встановлення застосунку":"до "+format(Date.now()/1000+duration*60))+"?"))return;
+   try{
+     const res=await post("/api/guests",{action,profile,admin,permanent,minutes:duration,name:$("#guestName").value,code:$("#guestCode").value});
+     const data=await res.json();
+     if(!res.ok)throw Error(data.error);
+     if(action==="renew")cancelRenew();
+     if(action==="grant")switchPane(true);
+     if(action==="invite"){
+       form.before($("#linkBox"));body.scrollTop=0;
+       adminBox.checked=false;adminBox.onchange();
+       $("#linkRole").textContent=admin?"Адмін · тільки для вашого пристрою":"Гостьове запрошення";
+       $("#inviteUrl").value=data.url;
+       $("#linkBox").hidden=false;
+     }
+     if(action==="grant"){$("#guestCode").value="";$("#guestName").value=""}
+     if(action==="delete"||action==="revoke"){$("#linkBox").hidden=true;$("#inviteUrl").value=""}
+     msg.textContent=action==="delete"?"Профіль видалено":action==="invite"?"Посилання створено":action==="revoke"?"Доступ відкликано":"Термін доступу збережено";
+     await list();
+   }catch(e){msg.textContent=e.message}
+ }
+ $("#guestOpen").hidden=false;
+ $("#guestOpen").onclick=()=>{switchPane(false);dlg.showModal();preview();list().catch(e=>msg.textContent=e.message)};
+ $("#guestClose").onclick=()=>dlg.close();
+ const code=$("#guestCode");
+ code.parentElement.hidden=true;
+ const toggle=document.createElement("button");
+ toggle.type="button";toggle.textContent="Доступ за кодом Tailscale";
+ form.after(toggle);
+ toggle.onclick=()=>{code.parentElement.hidden=!code.parentElement.hidden;$("#grantCode").hidden=code.parentElement.hidden};
+ $("#grantCode").onclick=()=>{if(form.reportValidity())change("grant")};
+ form.onsubmit=async e=>{
+   e.preventDefault();
+   $("#createInvite").disabled=true;
+   $("#linkBox").hidden=true;
+   try{await change("invite")}finally{$("#createInvite").disabled=false}
+ };
+ $("#copyInvite").onclick=async()=>{
+   const input=$("#inviteUrl");input.select();
+   try{await navigator.clipboard.writeText(input.value);msg.textContent="Скопійовано"}
+   catch{msg.textContent="Скопіюйте виділене посилання вручну"}
+ };
+ dlg.addEventListener("close",()=>{cancelRenew();form.reset();adminBox.checked=false;adminBox.onchange();$("#linkBox").hidden=true;$("#inviteUrl").value=""});
+ $("#guestList").onchange=async e=>{
+   const box=e.target;
+   if(!box.dataset.pc)return;
+   const name=box.closest("div").querySelector("b").textContent;
+   const admin=box.checked;
+   if(!confirm((admin?"Надати доступ до всіх покупок, кошика, запасів, магазину ПК і керування гостями для «":"Повернути окремий гостьовий профіль для «")+name+"»?")){
+     box.checked=!admin;return;
+   }
+   box.disabled=true;
+   try{
+     const res=await post("/api/guests",{action:"admin",profile:box.dataset.pc,admin});
+     if(!res.ok)throw Error((await res.json()).error);
+     msg.textContent=admin?"Профіль ПК підключено":"Гостьовий профіль відновлено";
+     await list();
+   }catch(err){box.checked=!admin;box.disabled=false;alert(err.message)}
+ };
+ $("#guestList").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+   const name=b.closest(".accessCard").querySelector("b").textContent;
+   if(b.dataset.action==="renew"){
+     editing={id:b.dataset.id,name};
+     $("#renewName").textContent="Новий термін · "+name;
+     $("#renewTime").append(timeFields);
+     $("#guestForever").checked=false;
+     preview();renewForm.hidden=false;body.scrollTop=0;
+     $("#guestDuration").focus();return;
+   }
+   cancelRenew();
+   change(b.dataset.action,b.dataset.id,name)};
+})();
+</script>
+</body>
+</html>
