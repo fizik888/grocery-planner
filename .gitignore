@@ -87,3 +87,6 @@
 !/.github/
 /.github/*
 !/.github/FUNDING.yml
+!/docs/assets/
+/docs/assets/*
+!/docs/assets/grocery-planner-banner.svg
