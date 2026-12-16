@@ -1,248 +1,113 @@
 <!doctype html>
 <html lang="uk">
+<head>
 <meta charset="utf-8">
 <!--PROFILE-->
 <meta name="theme-color" content="#212125">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Список покупок · Мій Сільпо</title>
+<link rel="icon" type="image/png" href="/192.png">
+<link rel="preload" as="font" href="/Manrope.ttf" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/kitchen.css">
+<link rel="stylesheet" href="/trip.css">
 <script>
 const themeKey=(window.deviceProfile||window.guestProfile||"")+"theme";
 const systemTheme=matchMedia("(prefers-color-scheme: dark)");
 function applyTheme(){
  const mode=localStorage.getItem(themeKey)||"auto";
  if(!window.guestProfile)localStorage.setItem("offlineTheme",mode);
- document.documentElement.classList.toggle("dark",mode==="dark"||(mode==="auto"&&systemTheme.matches));
- document.querySelector('meta[name="theme-color"]').content=document.documentElement.classList.contains("dark")?"#212125":"#ffffff";
+ const dark=mode==="dark"||(mode==="auto"&&systemTheme.matches);
+ document.documentElement.classList.toggle("dark",dark);
+ document.querySelector('meta[name="theme-color"]').content=dark?"#212125":"#ffffff";
 }
 systemTheme.onchange=applyTheme;
 applyTheme();
 </script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-
-<title>Список покупок</title>
-<link rel="icon" type="image/png" href="/192.png">
-<style>
-*{box-sizing:border-box}
-body{margin:0 auto;max-width:650px;background:#f6f7f6;color:#222724;font:16px/1.4 system-ui;padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
-a,button,select{font:inherit;color:inherit;border-radius:12px;background:white;border:1px solid #dedfda;padding:11px;min-height:46px;text-decoration:none}
-header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-h1{font-size:24px;margin:16px 0 10px}h2{font-size:15px;margin:20px 0 7px}
-select{width:100%;font-weight:600}
-small{display:block;color:#54655d;margin-top:4px}
-#totals{position:sticky;top:0;z-index:1;background:#304e41;color:white;border-radius:16px;margin:12px 0;padding:14px;box-shadow:0 5px 14px #14372b15}
-#totals b{font-size:19px}
-progress{width:100%;height:9px;display:block;accent-color:#dce9c8;margin:12px 0}
-#totals small{color:#e7fff2}
-label{display:flex;gap:10px;align-items:center;min-height:52px;cursor:pointer}
-input{width:25px;height:25px;flex:none;margin:0;accent-color:#304e41}
-section{background:white;border-radius:16px;padding:0 12px}
-section label{padding:14px 0;border-bottom:1px solid #efefea}
-section label:last-child{border:0}
-section span{flex:1;overflow-wrap:anywhere}
-section b{font-size:14px;white-space:nowrap}
-label:has(:checked) span{text-decoration:line-through;color:#69726f}
-#hide:checked{accent-color:#304e41}
-#status{font-size:13px;color:#54655d}
-
-body{font-family:"Segoe UI",system-ui,sans-serif;max-width:750px;padding-inline:clamp(12px,4vw,34px)}
-h1{font-size:clamp(26px,5vw,34px);letter-spacing:-.035em;margin:22px 0 15px}
-h2{font-size:18px;letter-spacing:-.02em;margin:24px 0 10px}
-button,a,select{font-weight:600;font-size:14px;border-color:#e1e5e1}
-select{font-size:16px;padding:14px}
-header{padding:4px 0 14px;border-bottom:1px solid #e1e5e1}
-#store{margin-top:10px}
-#status{margin:4px 0 16px}
-#totals{padding:18px 20px;top:8px;border-radius:18px}
-#totals b{font-size:22px}
-#totals small{font-size:14px}
-progress{appearance:none;background:#ffffff30;border-radius:6px;overflow:hidden;height:7px}
-progress::-webkit-progress-bar{background:transparent}
-progress::-webkit-progress-value{background:#dce9c8;border-radius:6px}
-section{border:1px solid #e1e5e1;padding:0 16px}
-section label{padding:17px 0;gap:13px}
-input{width:22px;height:22px}
-section b{font-size:15px;font-variant-numeric:tabular-nums}
-section span{font-weight:550}
-section small{font-weight:400}
-main+small{margin:18px 0}
-#reset:disabled{color:#747b76}
-@media(max-width:400px){body{font-size:14px} #totals{padding:14px} #totals small{font-size:12px} section{padding:0 10px} section label{gap:9px} section b{font-size:13px} #reset{padding:9px}}
-#findItem{width:100%;height:46px;border:1px solid #d9dfda;border-radius:12px;padding:10px 14px;font:inherit;margin-top:10px}
-#undo{width:100%;margin-top:8px;color:#304e41;overflow-wrap:anywhere}
-.dark{color-scheme:dark}
-.dark body{background:#171717;color:#ececec}
-.dark :is(a,button,select,section,#findItem){background:#232323;color:#ececec;border-color:#383838}
-.dark :is(small,#status,label:has(:checked) span){color:#b4b4b4}
-.dark :is(header,section label){border-color:#383838}
-.dark #totals{background:#292929;box-shadow:none;border:1px solid #404040}
-.dark #totals small{color:#dedede}
-.dark input,.dark progress{accent-color:#ccc}
-.dark progress::-webkit-progress-value{background:#ddd}
-.dark #undo{color:#eee}
-</style>
-<link rel="stylesheet" href="/kitchen.css">
-<body class="tripPage">
-<header><a id="backCatalog" href="/">‹ Каталог</a><button id="reload">Оновити список</button></header>
-<h1>Список покупок</h1>
-<select id="source" aria-label="Вибір списку" hidden></select>
-<small id="store"></small>
-<div id="menuInfo" hidden style="margin-top:10px"><small id="listHint"></small>
-<a id="seeRecipes" style="display:inline-flex;align-items:center;margin-top:10px">Переглянути рецепти</a></div>
-<p id="status" role="status">Завантаження…</p>
-<div id="totals" hidden>
-<div class="row"><strong id="count"></strong><b id="spent"></b></div>
-<progress id="bar" value="0" max="1"></progress>
-<div class="row"><small id="remaining"></small><small id="total"></small></div>
+</head>
+<body class="shopping">
+<svg aria-hidden="true" class="kSymbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="backIcon" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></symbol>
+ <symbol id="reloadIcon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 15-6l3 4m0-6v6h-6M21 13a9 9 0 0 1-15 6l-3-4m0 6v-6h6"/></symbol>
+ <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16a2 2 0 0 1-1-2V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 1"/></symbol>
+ <symbol id="plusIcon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+ <symbol id="locationIcon" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+ <symbol id="cartIcon" viewBox="0 0 24 24"><path d="M2 9h20l-3 11H5L2 9Zm4 0 4-6m8 6-4-6M9 13v3m6-3v3"/></symbol>
+ <symbol id="closeIcon" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+ <symbol id="checkIcon" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+ <symbol id="noPhoto" viewBox="0 0 24 24"><path d="M3 3l18 18M9 5l1-2h4l2 3h4a2 2 0 0 1 2 2v10M5 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14M9.3 9.3a4 4 0 0 0 5.4 5.4M12 9a4 4 0 0 1 4 4"/></symbol>
+ <symbol id="listIcon" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/></symbol>
+</svg>
+<header>
+ <div class="pageWidth navRow">
+  <a id="backCatalog" href="/"><svg aria-hidden="true"><use href="#backIcon"/></svg><span>Каталог</span></a>
+  <span id="status" role="status">Завантаження…</span>
+  <button id="reload" aria-label="Оновити список" title="Оновити список"><svg aria-hidden="true"><use href="#reloadIcon"/></svg></button>
+  <button id="copy" disabled aria-label="Копіювати список" title="Копіювати список"><svg aria-hidden="true"><use href="#copyIcon"/></svg><span>Копіювати</span></button>
+ </div>
+</header>
+<div class="pageWidth">
+ <div class="tripTitle"><h1>Список покупок</h1>
+  <button class="main" id="addProduct" hidden><svg aria-hidden="true"><use href="#plusIcon"/></svg>Додати товар</button>
+ </div>
+ <div class="storeLine" hidden><svg aria-hidden="true"><use href="#locationIcon"/></svg><span id="store"></span></div>
+ <div id="alertBox" role="alert" hidden><span></span><button aria-label="Приховати повідомлення"><svg aria-hidden="true"><use href="#closeIcon"/></svg></button></div>
+ <div id="layout" hidden>
+  <aside class="side">
+   <div class="sourcePanel">
+    <select id="source" aria-label="Вибір списку"></select>
+    <div id="menuInfo" hidden>
+     <div class="helperLine"><small id="listHint"></small><a id="seeRecipes">Рецепти ↗</a></div>
+     <label class="extraLabel" for="includeCart"><svg aria-hidden="true"><use href="#cartIcon"/></svg><span id="cartCaption">Додати кошик</span><input type="checkbox" id="includeCart" class="toggle"></label>
+     <small id="extraHint" hidden></small>
+    </div>
+   </div>
+   <div id="totals">
+    <div class="sumLine"><strong id="count"></strong><b id="spent"></b></div>
+    <progress id="bar" value="0" max="1" aria-label="Прогрес покупок"></progress>
+    <div class="sumLine"><span id="remaining"></span><span id="total"></span></div>
+    <div id="budget" hidden></div>
+   </div>
+   <div id="listNotes"><p id="missing" hidden></p>
+    <p>Позначки не підтверджують покупку й не змінюють домашні запаси.</p>
+    <button id="reset" disabled>Зняти позначки</button>
+   </div>
+  </aside>
+  <div class="items">
+   <div class="searchBar">
+    <label class="searchBox"><svg aria-hidden="true"><use href="#searchIcon"/></svg><input id="findItem" type="search" placeholder="Пошук у списку" aria-label="Знайти товар або відділ" autocomplete="off"></label>
+    <label class="deptBox"><svg aria-hidden="true"><use href="#listIcon"/></svg><select id="department" aria-label="Відділ"><option value="">Усі відділи</option></select></label>
+   </div>
+   <div class="options">
+    <label><input type="checkbox" class="toggle" id="hide"> Сховати взяте</label>
+    <button id="clearSearch" hidden>Скинути фільтри</button>
+   </div>
+   <main id="shoppingItems"></main>
+  </div>
+ </div>
+ <div id="loading" role="status">Завантажуємо список…</div>
 </div>
-<div class="row"><label><input type="checkbox" id="hide">Сховати взяте</label><button id="reset">Зняти позначки</button></div>
-<input id="findItem" type="search" placeholder="Знайти товар або відділ" aria-label="Знайти товар або відділ">
-<button id="undo" hidden></button>
-<main></main>
-<small>Позначки зберігаються на цьому пристрої. Вони не змінюють кошик і домашні запаси.</small>
-<script>
-const $=s=>document.querySelector(s),picker=$("#source"),main=$("main");
-const money=c=>(c/100).toFixed(2).replace(".",",")+" ₴";
-const fromPlan=new URLSearchParams(location.search).get("from")==="plan";
-const draftBack=id=>"/?draft="+encodeURIComponent(id)+"#plan";
-if(fromPlan){
- $("#backCatalog").href=/^#[a-f0-9]{32}$/.test(location.hash)?draftBack(location.hash.slice(1)):"/#plan";
- $("#backCatalog").textContent="‹ До меню";
-}
-const tripStore=window.guestProfile?sessionStorage:localStorage;
-const prefix=window.guestProfile||window.deviceProfile||"";
-let cache=window.guestProfile?null:JSON.parse(localStorage.getItem(prefix+"tripData")||"null");
-let checked=JSON.parse(tripStore.getItem(prefix+"tripTicks")||"{}");
-let current,previous;
-$("#hide").checked=tripStore.getItem(prefix+"hideTaken")==="1";
-$("#findItem").oninput=()=>{if(current)render()};
-function clearUndo(){
- previous=null;
- $("#undo").hidden=true;
-}
-$("#undo").onclick=()=>{
- if(!previous)return;
- checked=previous;
- tripStore.setItem(prefix+"tripTicks",JSON.stringify(checked));
- clearUndo();render();
-};
-const key=x=>JSON.stringify([current.id,x.id,x.qty]);
-function summary(){
- const taken=current.items.filter(x=>checked[key(x)]);
- const sum=rows=>rows.reduce((s,x)=>s+x.cents,0);
- const all=sum(current.items),subtotal=sum(taken);
- $("#count").textContent="Взято "+taken.length+" із "+current.items.length;
- $("#spent").textContent=money(subtotal);
- $("#remaining").textContent="Залишилось "+money(all-subtotal);
- $("#total").textContent="Всього "+money(all);
- $("#bar").max=current.items.length||1;
- $("#bar").value=taken.length;
- $("#reset").disabled=!taken.length;
-}
-function render(){
- current=cache.lists.find(x=>x.id===picker.value);
- $("#menuInfo").hidden=!current.kind;
- $("#listHint").textContent=(current.kind==="draft"?"Ще не підтверджено · чернетка діє 24 години":"Підтверджено")+
-   (current.dish?" · "+current.dish+" · Порцій "+current.people:" · Днів "+current.days);
- $("#seeRecipes").href="/#"+current.kind+"-"+current.id;
- if(fromPlan)$("#backCatalog").href=current.kind==="draft"?draftBack(current.id):current.kind==="confirmed"?"/#confirmed-"+current.id:"/#plan";
- $("#store").textContent=current.label+(current.missing?" · Недоступних позицій: "+current.missing:"");
- $("#totals").hidden=false;
- summary();
- main.replaceChildren();
- const groups=new Map();
- const query=$("#findItem").value.trim().toLowerCase().split(/\s+/);
- for(const x of current.items){
-   if($("#hide").checked && checked[key(x)])continue;
-   const group=x.cat||"Інші продукти";
-   if(!query.every(q=>(x.title+" "+group).toLowerCase().includes(q)))continue;
-   if(!groups.has(group))groups.set(group,[]);
-   groups.get(group).push(x);
- }
- for(const [name,rows] of groups){
-   const h=document.createElement("h2"),section=document.createElement("section");
-   h.textContent=name;
-   main.append(h,section);
-   for(const x of rows){
-     const label=document.createElement("label"),box=document.createElement("input"),
-       text=document.createElement("span"),qty=document.createElement("small"),price=document.createElement("b");
-     box.type="checkbox";box.checked=!!checked[key(x)];
-     text.textContent=x.title;
-     qty.textContent=x.qty+" "+x.unit;text.append(qty);price.textContent=money(x.cents);
-     label.append(box,text,price);section.append(label);
-     box.onchange=()=>{
-       previous={...checked};
-       $("#undo").textContent="Скасувати · "+x.title;
-       $("#undo").hidden=false;
-       if(box.checked)checked[key(x)]=true;else delete checked[key(x)];
-       tripStore.setItem(prefix+"tripTicks",JSON.stringify(checked));
-       if($("#hide").checked)render();else summary();
-     };
-   }
- }
- if(!groups.size)main.textContent=query[0]?"Нічого не знайдено. Перевірте пошук і фільтр.":current.items.length?"Усе взято ✓":"У цьому списку немає покупок.";
-}
-function show(){
- clearUndo();
- picker.hidden=false;
- const wanted=location.hash.slice(1)||tripStore.getItem(prefix+"tripSelected");
- picker.replaceChildren();
- for(const x of cache.lists){
-   const date=x.ts?" · "+new Date(x.ts*1000).toLocaleString("uk",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}):"";
-   picker.add(new Option(x.name+(x.dish?" · "+x.dish:"")+date+" · Позицій "+x.items.length,x.id));
- }
- const chosen=cache.lists.find(x=>wanted==="cart"?x.id.startsWith("cart-"):x.id===wanted);
- picker.value=(chosen||cache.lists.find(x=>x.items.length)||cache.lists[0]).id;
- render();
-}
-picker.onchange=()=>{
- clearUndo();$("#findItem").value="";
- tripStore.setItem(prefix+"tripSelected",picker.value);
- history.replaceState(null,"","#"+picker.value);render();
-};
-$("#hide").onchange=()=>{tripStore.setItem(prefix+"hideTaken",$("#hide").checked?"1":"0");if(current)render()};
-$("#reset").onclick=()=>{
- if(!current||!confirm("Зняти всі позначки в цьому списку?"))return;
- clearUndo();
- current.items.forEach(x=>delete checked[key(x)]);
- tripStore.setItem(prefix+"tripTicks",JSON.stringify(checked));render();
-};
-async function update(manual=false){
- if($("#reload").disabled)return;
- $("#reload").textContent="Оновлюємо…";
- $("#status").textContent="Перевіряємо списки…";
- $("#reload").disabled=true;
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),6500);
- try{
-   const response=await fetch("/api/trip",{cache:"no-store",signal:ctrl.signal});
-   if(!response.ok)throw Error();
-   const lists=await response.json();
-   const changed=JSON.stringify(cache?.lists)!==JSON.stringify(lists);
-   cache={lists,time:Date.now()};
-   if(!window.guestProfile)localStorage.setItem(prefix+"tripData",JSON.stringify(cache));
-   if(changed||!current)show();
-   $("#status").textContent=(changed?"Списки оновлено":manual?"Змін немає · список актуальний":"Список актуальний")+" · "+new Date().toLocaleTimeString("uk");
- }catch{
-   $("#status").textContent=cache?"Офлайн · копія від "+new Date(cache.time).toLocaleString("uk"):"Немає копії. Підключіться до ПК та оновіть список.";
- }finally{clearTimeout(timer);$("#reload").textContent="Оновити список";$("#reload").disabled=false}
-}
-if(window.pcAdmin||window.localPC){
- let version;
- async function syncLists(){
-   if(document.hidden)return;
-   try{
-     const r=await fetch("/api/profile-sync",{cache:"no-store"});
-     if(!r.ok)return;
-     const next=JSON.stringify(await r.json());
-     if($("#reload").disabled)return;
-     if(version&&version!==next)await update();
-     version=next;
-   }catch{}
- }
- setInterval(syncLists,5000);
- document.addEventListener("visibilitychange",syncLists);
- syncLists();
-}
-$("#reload").onclick=()=>update(true);
-if(cache&&(!fromPlan||cache.lists.some(x=>x.id===location.hash.slice(1))))show();
-if(!window.guestProfile&&"serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");
-update();
-</script>
+<div id="toast" hidden><span role="status"></span><button id="undo" hidden>Скасувати</button><button id="dismiss" aria-label="Закрити"><svg aria-hidden="true"><use href="#closeIcon"/></svg></button></div>
+<dialog id="productDialog" aria-labelledby="productTitle">
+ <div class="modalTitle"><h2 id="productTitle">Додати товар</h2><button aria-label="Закрити" class="closeDialog"><svg aria-hidden="true"><use href="#closeIcon"/></svg></button></div>
+ <div id="productBody">
+  <div id="catalogSearch">
+   <label class="searchBox"><svg aria-hidden="true"><use href="#searchIcon"/></svg><input id="productQuery" type="search" placeholder="Назва товару" aria-label="Пошук у каталозі" autocomplete="off"></label>
+   <div class="options"><label><input class="toggle" id="favoritesOnly" type="checkbox"> Лише обране</label><small id="productCount"></small></div>
+   <div id="productHits"></div>
+   <button id="moreHits" hidden>Показати ще</button>
+  </div>
+  <div id="productDetail" hidden></div>
+ </div>
+</dialog>
+<dialog id="copyDialog" aria-labelledby="copyTitle">
+ <div class="modalTitle"><h2 id="copyTitle">Копіювати список</h2><button aria-label="Закрити" class="closeDialog"><svg aria-hidden="true"><use href="#closeIcon"/></svg></button></div>
+ <div class="copyBody">
+  <label><input id="remainingOnly" type="checkbox" class="toggle" checked> Лише те, що залишилось</label>
+  <textarea id="copyText" rows="10" aria-label="Текст списку" readonly></textarea>
+  <button class="main" id="copyNow">Копіювати</button><small id="copyHint" role="status"></small>
+ </div>
+</dialog>
+<script src="/trip.js"></script>
+</body>
 </html>

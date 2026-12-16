@@ -90,3 +90,8 @@
 !/docs/assets/
 /docs/assets/*
 !/docs/assets/grocery-planner-banner.svg
+
+!/catalog/trips.py
+!/web/static/css/trip.css
+!/web/static/js/trip.js
+!/tests/test_trips.py

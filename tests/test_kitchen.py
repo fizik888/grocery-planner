@@ -47,6 +47,30 @@ class Kitchen(unittest.TestCase):
         self.assertEqual(res.status_code, expect, res.text[:140])
         return res.json
 
+    def test_cart_quantity_notifies_phone(self):
+        pid = self.by_sku["435223"]
+        self.post("/api/cart", dict(id=pid, qty=1))
+        first = self.get("/api/profile-sync")
+        self.post("/api/cart", dict(id=pid, qty=2))
+        self.assertNotEqual(first["marks"], self.get("/api/profile-sync")["marks"])
+        self.assertEqual(self.get("/api/trip")[-1]["items"][0]["qty"], 2)
+
+    def test_cart_sum_matches_rounded_lines(self):
+        with app.db() as c:
+            c.execute("UPDATE products SET unit_price=17.55 WHERE weighted=1")
+        for code in ("531296", "32573"):
+            self.post("/api/cart", dict(id=self.by_sku[code], qty=100))
+        cart = self.get("/api/cart")
+        self.assertEqual(cart["total"], 3.52)
+        self.assertEqual(sum(x["cents"] for x in self.get("/api/trip")[-1]["items"]),352)
+
+    def test_invalid_qty_does_not_remove_item(self):
+        pid = self.by_sku["435223"]
+        self.post("/api/cart", dict(id=pid, qty=1))
+        for qty in (None, "bad", -1, 1.5, True, "Infinity"):
+            self.post("/api/cart", dict(id=pid, qty=qty), 400)
+        self.assertEqual(self.get("/api/cart")["items"][0]["qty"], 1)
+
     def payload(self, r, people=2):
         return dict(singleRecipe=r["id"], branch=self.branch, budget=r["total"], people=people,
                     days=1, meals=1, check=r["check"], startDate="2027-03-02")

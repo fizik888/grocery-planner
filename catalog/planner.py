@@ -200,6 +200,11 @@ def catalog(c, subs=True):
     return products
 
 
+def cost_cents(qty, rate, weighted):
+    """Round each line once. Weighted quantities are grams, rates are per kilogram."""
+    return math.floor(qty * rate * (0.1 if weighted else 100) + 0.50000001)
+
+
 def line(p, need):
     home = p["home"]
     used = min(home, need)
@@ -217,7 +222,7 @@ def line(p, need):
     if p["stock"] is not None and qty > p["stock"] * (1000 if weighted else 1) + 1e-6:
         return None
     rate = (p["unit_price"] or p["price"] * 10) if weighted else p["price"]
-    cents = math.floor(qty * rate * (0.1 if weighted else 100) + 0.50000001)
+    cents = cost_cents(qty, rate, weighted)
     return dict(id=p["id"], source=p["source"], replacement=p["replacement"], title=p["title"], need=need, unit=p["measure"], qty=qty,
                 weighted=weighted, pack=p["pack"], estimate=p["estimate"], rate=round(rate, 2), cents=cents,
                 used=used, left=round(home + qty*size - need, 6))

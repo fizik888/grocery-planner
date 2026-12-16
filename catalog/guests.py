@@ -153,7 +153,7 @@ def authorize(db, device):
               <p><strong style="letter-spacing:3px;font-size:26px">{code}</strong></p>
               <p>Після підтвердження відкрийте каталог. Якщо код застарів, оновіть сторінку.</p>
               <a href="/">Відкрити каталог →</a></body></html>""", 403
-        if request.path in ("/","/shop.html","/api/products","/api/menu","/api/purchases","/api/purchases/delete","/api/history","/api/cart","/api/fav","/api/pantry","/api/update","/api/branch","/api/cookbook","/api/cookbook/star","/api/drafts/swap"):
+        if request.path in ("/","/shop.html","/api/products","/api/menu","/api/purchases","/api/purchases/delete","/api/history","/api/cart","/api/trip/cart","/api/fav","/api/pantry","/api/update","/api/branch","/api/cookbook","/api/cookbook/star","/api/drafts/swap"):
             c.execute("""INSERT INTO activity VALUES(?,?,?,?,1) ON CONFLICT(profile,day)
                          DO UPDATE SET visits=visits+(excluded.last-last>=1800),last=excluded.last""",
                       (row["profile"],time.strftime("%Y-%m-%d"),now,now))
@@ -176,7 +176,7 @@ def authorize(db, device):
         "/api/cookbook", "/api/cookbook/star", "/api/drafts/swap", "/192.png", "/512.png", "/manifest.webmanifest",
         "/api/state", "/api/categories", "/api/products", "/api/history", "/api/marks", "/api/fav",
         "/api/cart", "/api/cart/clear", "/api/menu", "/api/recipes", "/api/purchases", "/api/pantry", "/api/pantry/search",
-        "/api/trip", "/api/drafts", "/api/drafts/delete", "/api/purchases/delete", "/api/access", "/api/branches", "/api/branch", "/api/update", "/api/update/stop"
+        "/api/trip", "/api/trip/cart", "/trip.js", "/trip.css", "/api/drafts", "/api/drafts/delete", "/api/purchases/delete", "/api/access", "/api/branches", "/api/branch", "/api/update", "/api/update/stop"
     }:
         return jsonify(error="Доступно лише власнику"), 403
 

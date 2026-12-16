@@ -1,6 +1,6 @@
 import gzip, hashlib, hmac, math, random
 import asyncio
-from . import planner, guests, markets, kitchen, silpo_card
+from . import planner, guests, markets, kitchen, silpo_card, trips
 from .paths import CATEGORIES_FILE, DATABASE, PAGES_DIR, STATIC_DIR
 from flask import g
 import sqlite3, threading, time, re, json, sys, os, webbrowser
@@ -32,6 +32,7 @@ def db():
 
 planner.register(app, db)
 kitchen.register(app, db)
+trips.register(app, db)
 silpo_card.register(app, db, S, API, IMG)
 
 
@@ -657,6 +658,8 @@ def page_file(name):
 
 # Keep public URLs stable for the installed PWA and guest access rules.
 ASSET_FILES = {
+    "trip.js": "js/trip.js",
+    "trip.css": "css/trip.css",
     "menu.js": "js/menu.js",
     "product.js": "js/product.js",
     "kitchen.js": "js/kitchen.js",
@@ -681,33 +684,6 @@ def asset(name):
     if name not in ASSET_FILES:
         return "", 404
     return send_from_directory(STATIC_DIR, ASSET_FILES[name])
-
-
-@app.get("/api/trip")
-def trip():
-    lists = []
-    with db() as c:
-        confirmed = c.execute("SELECT * FROM purchases WHERE confirmed IS NOT NULL AND json_extract(data,'$.branch')=? ORDER BY confirmed DESC LIMIT 1",(kv("branch"),)).fetchone()
-        for row in [*planner.drafts(c,kv("branch")), confirmed]:
-            if not row:
-                continue
-            p = json.loads(row["data"])
-            items = []
-            for x in p["items"]:
-                cat = c.execute("SELECT cat FROM products WHERE branch=? AND id=?", (p["branch"], x["id"])).fetchone()
-                items.append(dict(id=x["id"], title=x["title"], cat=cat[0] if cat else "",
-                                  qty=x["qty"], unit="г" if x["weighted"] else "уп.", cents=x["cents"]))
-            lists.append(dict(id=row["id"], label=p["label"], items=items,
-                              kind="confirmed" if row["confirmed"] else "draft", days=p["days"],
-                              dish=planner.RECIPES.get(p.get("singleRecipe"), {}).get("title"), people=p.get("people"),
-                              name="Підтверджене меню" if row["confirmed"] else "Чернетка",
-                              ts=row["confirmed"] or row["created"]))
-    cart = api_cart().get_json()
-    lists.append(dict(id="cart-"+kv("branch"), label=kv("label"), name="Кошик", missing=cart["missing"],
-                      items=[dict(id=x["id"], title=x["title"], cat=x["cat"], qty=x["qty"],
-                                  unit="г" if x["weighted"] else "шт.", cents=round(x["cost"]*100))
-                             for x in cart["items"]]))
-    return jsonify(lists)
 
 
 @app.get("/api/history")
@@ -770,14 +746,16 @@ def profile_sync():
     if not (request.environ.get("silpo.local") or getattr(g,"guest",{}).get("admin")):
         return "",403
     with db() as c:
-        def version(query):
-            return hashlib.sha256(repr([tuple(r) for r in c.execute(query)]).encode()).hexdigest()[:20]
+        def version(query, params=()):
+            return hashlib.sha256(repr([tuple(r) for r in c.execute(query, params)]).encode()).hexdigest()[:20]
         return jsonify(branch=g.market,
                        recipes=version("SELECT v FROM kv WHERE k GLOB 'recipe:*' ORDER BY k"),
                        menu=version("SELECT id,confirmed FROM purchases WHERE confirmed IS NOT NULL ORDER BY id"),
                        draft=version("SELECT id,created FROM purchases WHERE confirmed IS NULL ORDER BY created DESC"),
                        pantry=version("SELECT source,amount FROM pantry ORDER BY source"),
-                       marks=version("SELECT id,ts FROM fav UNION ALL SELECT id,ts FROM cart"))
+                       trip=version("SELECT k,v FROM kv WHERE k IN (?,?) ORDER BY k",
+                                    ("trip:"+g.market, "updated:"+g.market)),
+                       marks=version("SELECT id,ts,NULL FROM fav UNION ALL SELECT id,ts,qty FROM cart"))
 
 
 @app.get("/api/state")
@@ -983,13 +961,13 @@ def api_fav():
 
 @app.post("/api/cart")
 def api_cart_set():
-    d = request.json or {}
-    qty = num(d.get("qty")) or 0
+    d = request.get_json(silent=True)
+    if (not isinstance(d, dict) or not isinstance(d.get("id"), str) or not d["id"].strip()
+            or type(d.get("qty")) is not int or not 0 <= d["qty"] <= 1000000):
+        return jsonify(error="Перевірте товар і кількість."), 400
+    qty = d["qty"]
     with db() as c:
-        if qty > 0:
-            c.execute("INSERT INTO cart VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET qty=excluded.qty", (str(d.get("id")), qty, time.time()))
-        else:
-            c.execute("DELETE FROM cart WHERE id=?", (str(d.get("id")),))
+        trips.set_quantity(c, d["id"], qty)
     return jsonify(ok=True)
 
 
@@ -1002,24 +980,8 @@ def api_cart_clear():
 
 @app.get("/api/cart")
 def api_cart():
-    """Корзина с ценами выбранного магазина. qty: штуки, а у весовых товаров — граммы."""
-    b = kv("branch")
     with db() as c:
-        rows = c.execute("SELECT p.*, k.qty FROM cart k JOIN products p ON p.id=k.id AND p.branch=? ORDER BY k.ts", (b,)).fetchall()
-        missing = c.execute("SELECT COUNT(*) FROM cart WHERE id NOT IN (SELECT id FROM products WHERE branch=?)", (b,)).fetchone()[0]
-    items_, total, save = [], 0.0, 0.0
-    for r in rows:
-        p = dict(r)
-        if p["weighted"]:
-            cost = p["qty"] / 1000 * (p["unit_price"] or p["price"] * 10)
-        else:
-            cost = p["qty"] * p["price"]
-        old_cost = cost * p["old"] / p["price"] if p["old"] else cost
-        p["cost"] = round(cost, 2)
-        total += cost
-        save += old_cost - cost
-        items_.append(p)
-    return jsonify(items=items_, total=round(total, 2), save=round(save, 2), missing=missing)
+        return jsonify(trips.cart_data(c, g.market))
 
 
 def main():

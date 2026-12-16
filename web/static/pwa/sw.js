@@ -1,11 +1,11 @@
-const tripCache="shop-v5";
-const assets=["/shop.html","/kitchen.css","/Manrope.ttf"];
+const tripCache="shop-v6";
+const assets=["/shop.html","/trip.css","/trip.js","/kitchen.css","/Manrope.ttf"];
 self.addEventListener("install",e=>e.waitUntil((async()=>{
  const cache=await caches.open(tripCache);
  await cache.addAll(assets.map(path=>new Request(path,{credentials:"same-origin",cache:"reload"})));
  await self.skipWaiting();
 })()));
-self.addEventListener("activate",e=>e.waitUntil(Promise.all([caches.delete("shop-v1"),caches.delete("shop-v2"),caches.delete("shop-v3"),caches.delete("shop-v4"),caches.delete("catalog-v1"),self.clients.claim()])));
+self.addEventListener("activate",e=>e.waitUntil(Promise.all([caches.delete("shop-v1"),caches.delete("shop-v2"),caches.delete("shop-v3"),caches.delete("shop-v4"),caches.delete("shop-v5"),caches.delete("catalog-v1"),self.clients.claim()])));
 self.addEventListener("fetch",e=>{
   const url=new URL(e.request.url);
   if(url.origin!==location.origin||e.request.method!=="GET")return;
