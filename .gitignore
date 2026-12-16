@@ -84,3 +84,6 @@
 !/docs/
 /docs/*
 !/docs/setup.md
+!/.github/
+/.github/*
+!/.github/FUNDING.yml
