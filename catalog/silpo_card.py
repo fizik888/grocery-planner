@@ -9,8 +9,7 @@ from collections import OrderedDict
 import requests
 from flask import g, jsonify, request
 
-import planner
-import kitchen
+from . import planner, kitchen
 
 _CACHE = OrderedDict()
 _LOCK = threading.Lock()

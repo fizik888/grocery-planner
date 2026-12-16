@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import app
+from catalog import server as app
 
 
 class StoreIsolation(unittest.TestCase):
@@ -37,7 +37,7 @@ class StoreIsolation(unittest.TestCase):
                     item = dict(id=pid, title=title, weighted=i==2, displayPrice=40,
                                 ratio="кг" if i==2 else "шт", price=40)
                     rows[pid] = app.norm(item, "Овочі та фрукти", store, 100, {})
-                with patch("markets.scan", return_value=(100,rows)):
+                with patch("catalog.markets.scan", return_value=(100,rows)):
                     app.scrape(store)
                 self.assertFalse(app.scan_state(None, store)["error"])
                 plan = client.post("/api/menu",json=dict(days=7,meals=3,people=2,

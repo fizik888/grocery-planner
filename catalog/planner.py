@@ -7,11 +7,11 @@ import re
 import secrets
 import time
 from collections import Counter
-from pathlib import Path
+from .paths import RECIPES_DIR
 
 from flask import jsonify, request
 
-LIB = json.loads(Path(__file__).with_name("silpo_recipes_verified.json").read_text(encoding="utf8"))
+LIB = json.loads((RECIPES_DIR / "silpo_recipes_verified.json").read_text(encoding="utf8"))
 RECIPES = {r["id"]: r for r in LIB["recipes"]}
 SUBS = {
     "531296": "Картопля домашня біла",
@@ -32,7 +32,7 @@ SLOTS = {1: ["обід"], 2: ["сніданок", "вечеря"], 3: ["снід
 
 REFS = {x["product"]["product_id"]: x for r in RECIPES.values()
         for x in r["ingredients"] if x["shopping_required"]}
-EVERYDAY_PRODUCTS = json.loads(Path(__file__).with_name("everyday_products.json").read_text(encoding="utf8"))
+EVERYDAY_PRODUCTS = json.loads((RECIPES_DIR / "everyday_products.json").read_text(encoding="utf8"))
 for entry in EVERYDAY_PRODUCTS.values():
     product = entry["product"]
     REFS[product["product_id"]] = dict(product=product, unit=entry["unit"], shopping_required=True)
@@ -65,7 +65,7 @@ add_variant("market-pasta", "Спіральки зі свинячим фарше
 
 
 def _add_collection(filename):
-    for recipe in json.loads(Path(__file__).with_name(filename).read_text(encoding="utf8")):
+    for recipe in json.loads((RECIPES_DIR / filename).read_text(encoding="utf8")):
         key = recipe["id"]
         if key in RECIPES:
             raise ValueError(f"Duplicate recipe: {key}")
@@ -102,7 +102,7 @@ EXCLUSIONS = {
 
 
 def pantry_matches(c, branch, query):
-    import markets
+    from . import markets
     words = query.lower().split()[:6]
     where = " AND ".join("instr(lc, ?) > 0" for _ in words)
     items = c.execute(f"""SELECT * FROM products WHERE branch=? AND {where}
@@ -139,7 +139,7 @@ def catalog(c, subs=True):
     branch = c.execute("SELECT v FROM kv WHERE k='branch'").fetchone()
     if not branch or not c.execute("SELECT 1 FROM products WHERE branch=? LIMIT 1", (branch[0],)).fetchone():
         raise ValueError("Оберіть магазин та оновіть його каталог.")
-    import markets
+    from . import markets
     network = branch[0] in markets.STORES
     selected = markets.match_products(c, branch[0], REFS) if network else {}
     balances = pantry(c)

@@ -8,10 +8,10 @@ from unittest.mock import patch
 
 from werkzeug.test import Client
 
-import app
-import guests
-import planner
-import serve_phone
+from catalog import server as app
+from catalog import guests
+from catalog import planner
+from catalog import phone as serve_phone
 
 
 class Kitchen(unittest.TestCase):

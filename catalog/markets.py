@@ -2,12 +2,12 @@ import asyncio
 import re
 import sys
 import time
-from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
-from planner import EVERYDAY_PRODUCTS
+from .planner import EVERYDAY_PRODUCTS
+from .paths import ROOT
 
-sys.path.insert(0, str(Path(__file__).with_name(".marketdeps")))
+sys.path.insert(0, str(ROOT / ".marketdeps"))
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 from playwright.async_api import async_playwright
 

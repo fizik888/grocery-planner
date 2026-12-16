@@ -2,7 +2,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from werkzeug.test import Client
-import app, guests, serve_phone
+from catalog import server as app
+from catalog import guests
+from catalog import phone as serve_phone
 
 
 class InviteTest(unittest.TestCase):
@@ -86,5 +88,5 @@ class InviteTest(unittest.TestCase):
             self.assertEqual(phone.post(url+"/api/guests",headers=headers,json=renew).status_code,403)
             owner.post("/api/guests",json=renew)
             self.assertTrue(phone.get(url+"/api/access").json["admin"])
-            with patch("guests.time.time",return_value=ref["deadline"]+1):
+            with patch("catalog.guests.time.time",return_value=ref["deadline"]+1):
                 self.assertEqual(phone.get(url+"/api/state").status_code,403)

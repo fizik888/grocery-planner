@@ -1,8 +1,10 @@
-import os, tempfile, shutil, threading, subprocess
+import os, tempfile, threading, subprocess
+from pathlib import Path
+from tests.fixtures import copy_catalog
 from werkzeug.serving import make_server
-import app
+from catalog import server as app
 with tempfile.TemporaryDirectory() as temp:
-    app.DB = shutil.copyfile("silpo.db",temp+"/test.db")
+    app.DB = copy_catalog(temp+"/test.db")
     app.init()
     app.kv("branch",app.planner.LIB["branch_id"])
     with app.db() as c:
@@ -20,6 +22,6 @@ with tempfile.TemporaryDirectory() as temp:
     server=make_server("127.0.0.1",5214,test_site,threaded=True)
     threading.Thread(target=server.serve_forever,daemon=True).start()
     try:
-        subprocess.run(["node","test_mobile.cjs"],check=True,timeout=50)
+        subprocess.run(["node",str(Path(__file__).with_name("test_mobile.cjs"))],check=True,timeout=50)
     finally:
         server.shutdown()

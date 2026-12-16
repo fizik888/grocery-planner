@@ -3,7 +3,6 @@ import logging
 from logging.handlers import RotatingFileHandler
 import os
 from pathlib import Path
-import runpy
 import socket
 import sys
 
@@ -20,7 +19,8 @@ try:
             logging.info("Server already listening on port 5011")
             sys.exit(0)
     logging.info("Starting Silpo server")
-    runpy.run_path(str(root / "serve_phone.py"), run_name="__main__")
+    from catalog.phone import main
+    main()
 except Exception:
     logging.exception("Server failed")
     sys.exit(1)

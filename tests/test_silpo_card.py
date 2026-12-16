@@ -6,9 +6,9 @@ from unittest.mock import Mock, patch
 
 import requests
 
-import app
-import planner
-import silpo_card
+from catalog import server as app
+from catalog import planner
+from catalog import silpo_card
 
 
 class CardTests(unittest.TestCase):
@@ -64,9 +64,9 @@ class CardTests(unittest.TestCase):
         with app.db() as c:
             self.assertEqual(c.execute("SELECT price FROM products").fetchone()[0],42)
         self.fetch.side_effect=requests.Timeout()
-        with patch("silpo_card.time.time",return_value=d["fetched"]+800):
+        with patch("catalog.silpo_card.time.time",return_value=d["fetched"]+800):
             self.assertTrue(self.get().json["detail"]["stale"])
-        with patch("silpo_card.time.time",return_value=d["fetched"]+90000):
+        with patch("catalog.silpo_card.time.time",return_value=d["fetched"]+90000):
             self.assertIsNone(self.get().json["detail"])
 
     def test_other_store_or_invalid_id_not_loaded(self):

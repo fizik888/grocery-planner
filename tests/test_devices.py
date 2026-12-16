@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from werkzeug.test import Client
-import app
-import serve_phone
+from catalog import server as app
+from catalog import phone as serve_phone
 
 
 class DeviceProfiles(unittest.TestCase):
@@ -29,7 +29,7 @@ class DeviceProfiles(unittest.TestCase):
             a.post("/api/fav",json=dict(id="example",on=True))
             self.assertEqual(b.get("/api/marks").json,dict(cart={},fav=[]))
             self.assertEqual(remote("phone").get("/api/marks").json["fav"],["example"])
-            with patch("markets.scan",return_value=(100,{})):
+            with patch("catalog.markets.scan",return_value=(100,{})):
                 self.assertEqual(a.post("/api/update",json={}).status_code,200)
                 import time
                 for _ in range(100):

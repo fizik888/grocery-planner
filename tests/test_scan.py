@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import app
+from catalog import server as app
 
 
 def product(key):

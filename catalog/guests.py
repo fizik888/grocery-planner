@@ -10,6 +10,8 @@ import time
 
 from flask import g, has_app_context, jsonify, request
 
+from .paths import PUBLIC_ORIGIN_FILE
+
 
 FOREVER = 253402300799
 
@@ -67,7 +69,14 @@ def connection(db):
         yield c
 
 
-PUBLIC_ORIGIN = os.getenv("SILPO_PUBLIC_ORIGIN", "https://your-host.example.invalid:8443").rstrip("/")
+def _public_origin():
+    value = os.getenv("SILPO_PUBLIC_ORIGIN")
+    if value is None and PUBLIC_ORIGIN_FILE.is_file():
+        value = PUBLIC_ORIGIN_FILE.read_text(encoding="utf-8-sig")
+    return (value or "https://your-host.example.invalid:8443").strip().rstrip("/")
+
+
+PUBLIC_ORIGIN = _public_origin()
 COOKIE = "__Host-catalogGuest"
 
 

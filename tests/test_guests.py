@@ -1,20 +1,22 @@
 import os
 import re
 import time
-import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
 
-import app
-import serve_phone
+from catalog import server as app
+from catalog import phone as serve_phone
+
+from tests.fixtures import FIXTURE_DB, copy_catalog
 
 
 class GuestAccess(unittest.TestCase):
+    @unittest.skipUnless(FIXTURE_DB.is_file(), "Requires a local catalog fixture")
     def test_access(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(app, "DB", folder+"/test.db"), \
                 patch.dict(os.environ, SILPO_PASSWORD="test"):
-            shutil.copyfile("silpo.db", app.DB)
+            copy_catalog(app.DB)
             app.kv("branch", app.planner.LIB["branch_id"])
             app.init()
             owner, guest = app.app.test_client(), app.app.test_client()
@@ -68,7 +70,7 @@ class GuestAccess(unittest.TestCase):
             self.assertEqual(owner.get("/api/marks").json,old_marks)
             self.assertEqual(owner.get("/api/menu").json["pantry"],old_pantry)
             self.assertEqual(owner.get("/api/purchases").json,old_history)
-            with patch("guests.time.time",return_value=guest.get("/api/state").json["guest"]["deadline"]+1):
+            with patch("catalog.guests.time.time",return_value=guest.get("/api/state").json["guest"]["deadline"]+1):
                 self.assertEqual(guest.get("/api/trip").status_code,403)
             owner.post("/api/guests",json=dict(action="renew",profile=profile,minutes=20))
             self.assertEqual(len(guest.get("/api/purchases").json),1)

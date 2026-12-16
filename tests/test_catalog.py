@@ -1,6 +1,10 @@
-import os, tempfile, shutil, time, unittest
+import os, tempfile, time, unittest
 from unittest.mock import patch
-import app, planner, json
+from catalog import server as app
+from catalog import planner
+import json
+
+from tests.fixtures import FIXTURE_DB, copy_catalog
 
 
 class Catalog(unittest.TestCase):
@@ -18,9 +22,10 @@ class Catalog(unittest.TestCase):
             wait.assert_called_once_with(60)
             self.assertEqual(attempts, [branch, branch])
 
+    @unittest.skipUnless(FIXTURE_DB.is_file(), "Requires a local catalog fixture")
     def test_pantry(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(app, "DB", tmp+"/copy.db"), patch.dict(os.environ, SILPO_PASSWORD="test"):
-            shutil.copyfile("silpo.db", app.DB)
+            copy_catalog(app.DB)
             app.kv("branch", app.planner.LIB["branch_id"])
             app.init()
             client = app.app.test_client()
@@ -66,10 +71,11 @@ class Catalog(unittest.TestCase):
             app.init()
             self.assertEqual(balances(),expected)
 
+    @unittest.skipUnless(FIXTURE_DB.is_file(), "Requires a local catalog fixture")
     def test_catalog(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, SILPO_PASSWORD="test",
                 TELEGRAM_BOT_TOKEN="dummy", TELEGRAM_CHAT_ID="1"), patch.object(app, "DB", tmp+"/copy.db"):
-            shutil.copyfile("silpo.db", app.DB)
+            copy_catalog(app.DB)
             app.kv("branch", app.planner.LIB["branch_id"])
             app.init()
             app.init()

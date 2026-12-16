@@ -5,7 +5,7 @@ import time
 
 from flask import jsonify, request
 
-import planner
+from . import planner
 
 
 NAMES = {
