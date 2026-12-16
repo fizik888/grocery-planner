@@ -81,3 +81,6 @@
 !/web/static/js/product.js
 !/web/static/pwa/manifest.webmanifest
 !/web/static/pwa/sw.js
+!/docs/
+/docs/*
+!/docs/setup.md
