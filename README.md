@@ -10,9 +10,11 @@
   [![PWA](https://img.shields.io/badge/PWA-Android-16835e)](docs/setup.md#доступ-із-телефона)
   [![Локальне зберігання](https://img.shields.io/badge/SQLite-local-525366?logo=sqlite&logoColor=white)](docs/setup.md)
 
+  <a href="https://send.monobank.ua/jar/891DLhwyGQ"><img src="https://img.shields.io/badge/monobank-Підтримати-6543df?style=for-the-badge" alt="Підтримати через monobank"></a>
+
   <p>
     <a href="#start"><strong>Швидкий старт</strong></a> ·
-    <a href="#screens">На телефоні</a> ·
+    <a href="#screens">Скріншоти</a> ·
     <a href="docs/setup.md">Налаштування</a> ·
     <a href="https://github.com/fizik888/silpo-meal-planner/releases">Що нового</a>
   </p>
@@ -33,12 +35,29 @@
 | 📉 **Історія цін** | Переглядайте графік і найнижчу зафіксовану ціну за 90 днів. Для обраних товарів можна налаштувати сповіщення в Telegram. |
 
 <a id="screens"></a>
-## 📱 На телефоні
+## 📸 Скріншоти
+
+### Меню на тиждень і календар
+
+| План на сім днів | Що готувати сьогодні |
+| :---: | :---: |
+| [![Меню за днями з можливістю заміни страв](docs/assets/week.png)](docs/assets/week.png) | [![Календар із днями приготування та стравами на вибрану дату](docs/assets/calendar.png)](docs/assets/calendar.png) |
+
+### Від рецепта до готової страви
 
 <div align="center">
-  <img src="docs/assets/planner.png" alt="План закупівлі на сім днів у світлій темі" width="39%">
+  <a href="docs/assets/dish.png"><img src="docs/assets/dish.png" width="75%" alt="Картка рецепта з інгредієнтами, порціями та вартістю покупки"></a>
+  <a href="docs/assets/cooking.png"><img src="docs/assets/cooking.png" width="21.4%" alt="Покрокове приготування на телефоні з позначками для інгредієнтів"></a>
+</div>
+
+### 📱 На телефоні
+
+<div align="center">
+  <img src="docs/assets/planner.png" alt="План закупівлі на сім днів у світлій темі" width="30%">
   &nbsp;&nbsp;
-  <img src="docs/assets/shopping.png" alt="Список покупок у темній темі з прогресом і залишком бюджету" width="39%">
+  <img src="docs/assets/shopping.png" alt="Список покупок у темній темі з прогресом і залишком бюджету" width="30%">
+  &nbsp;&nbsp;
+  <img src="docs/assets/share.png" width="30%" alt="Попередній перегляд списку перед надсиланням із вибором цін та адреси">
   <p><sub>Приклади з демонстраційними даними. Ціни на знімках умовні.</sub></p>
 </div>
 
@@ -99,11 +118,3 @@ python app.py
 ## 🤝 Зворотний зв’язок
 
 [Запропонувати ідею або повідомити про помилку](https://github.com/fizik888/silpo-meal-planner/issues/new). Вкажіть версію застосунку, ОС, магазин і кроки, які допоможуть відтворити проблему. Не додавайте токени, приватні адреси чи файли з особистими даними.
-
----
-
-<div align="center">
-  <h3>💜 Підтримати проєкт</h3>
-  <p>Якщо планувальник допомагає вам економити час або гроші, можете підтримати його розвиток.</p>
-  <a href="https://send.monobank.ua/jar/891DLhwyGQ"><img src="https://img.shields.io/badge/monobank-Підтримати-6543df?style=for-the-badge" alt="Підтримати через monobank"></a>
-</div>
