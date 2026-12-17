@@ -5,7 +5,7 @@
   Задайте бюджет і кількість порцій. Планувальник підбере страви,<br>
   врахує домашні запаси й покаже, що докупити.</p>
 
-  [![Останній реліз](https://img.shields.io/github/v/release/fizik888/silpo-meal-budget-planner?label=release&color=6543df)](https://github.com/fizik888/silpo-meal-budget-planner/releases/latest)
+  [![Останній реліз](https://img.shields.io/github/v/release/fizik888/silpo-meal-planner?label=release&color=6543df)](https://github.com/fizik888/silpo-meal-planner/releases/latest)
   [![Python 3.12](https://img.shields.io/badge/Python-3.12-3472a5?logo=python&logoColor=white)](https://www.python.org/downloads/)
   [![PWA](https://img.shields.io/badge/PWA-Android-16835e)](docs/setup.md#доступ-із-телефона)
   [![Локальне зберігання](https://img.shields.io/badge/SQLite-local-525366?logo=sqlite&logoColor=white)](docs/setup.md)
@@ -14,7 +14,7 @@
     <a href="#start"><strong>Швидкий старт</strong></a> ·
     <a href="#screens">На телефоні</a> ·
     <a href="docs/setup.md">Налаштування</a> ·
-    <a href="https://github.com/fizik888/silpo-meal-budget-planner/releases">Що нового</a>
+    <a href="https://github.com/fizik888/silpo-meal-planner/releases">Що нового</a>
   </p>
   <a href="docs/assets/recipes.png"><img src="docs/assets/recipes.png" width="890" alt="Книга рецептів із пошуком, фільтрами та вартістю продуктів на дві порції"></a>
   <p><sub>300 рецептів українською · 3 торговельні мережі · Дані зберігаються на вашому ПК</sub></p>
@@ -50,7 +50,7 @@
 ## 🚀 Швидкий старт на Windows
 
 1. Встановіть [Python](https://www.python.org/downloads/). Проєкт перевірено з Python 3.12.
-2. Завантажте **Source code (zip)** з [останнього релізу](https://github.com/fizik888/silpo-meal-budget-planner/releases/latest) і розпакуйте архів.
+2. Завантажте **Source code (zip)** з [останнього релізу](https://github.com/fizik888/silpo-meal-planner/releases/latest) і розпакуйте архів.
 3. Відкрийте PowerShell у розпакованій папці й виконайте дві команди.
 
 ```powershell
@@ -98,7 +98,7 @@ python app.py
 
 ## 🤝 Зворотний зв’язок
 
-[Запропонувати ідею або повідомити про помилку](https://github.com/fizik888/silpo-meal-budget-planner/issues/new). Вкажіть версію застосунку, ОС, магазин і кроки, які допоможуть відтворити проблему. Не додавайте токени, приватні адреси чи файли з особистими даними.
+[Запропонувати ідею або повідомити про помилку](https://github.com/fizik888/silpo-meal-planner/issues/new). Вкажіть версію застосунку, ОС, магазин і кроки, які допоможуть відтворити проблему. Не додавайте токени, приватні адреси чи файли з особистими даними.
 
 ---
 
