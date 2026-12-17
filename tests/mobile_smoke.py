@@ -10,6 +10,8 @@ with tempfile.TemporaryDirectory() as temp:
     with app.db() as c:
         c.execute("DELETE FROM guest_access")
         c.execute("DELETE FROM guest_codes")
+        c.execute("DELETE FROM trip_entries")
+        c.execute("DELETE FROM kv WHERE k GLOB 'trip-budget:*'")
     client = app.app.test_client()
     if not client.get("/api/purchases").json:
         sample = client.post("/api/menu",json=dict(days=7,meals=3,people=2,batch=3,budget=300000)).json

@@ -278,7 +278,10 @@ applyTheme();
 <div id="drawer" hidden>
   <div class="dh"><b>Кошик</b><button id="dclose" aria-label="Закрити">✕</button></div>
   <div id="dlist"></div>
-  <div class="df"><div id="dsave" class="u"></div><div class="dt"><span>Разом</span><b id="dtotal"></b></div><a class="shopLink" href="/shop.html#cart">До списку в магазині</a><button id="dclear">Очистити кошик</button></div>
+  <div class="df"><div id="dsave" class="u"></div><div class="dt"><span>Разом</span><b id="dtotal"></b></div>
+   <div id="drawerBudget" hidden></div>
+   <a class="shopLink" href="/shop.html#cart">До списку в магазині</a><button id="dclear">Очистити кошик</button>
+  </div>
 </div>
 
 <dialog id="dlg">
@@ -354,18 +357,40 @@ async function setCart(id,q){
   if(el&&p)el.outerHTML=tile(p);
   loadCart();
 }
+let cartRequest=0;
 async function loadCart(){
+  const request=++cartRequest;
   const d=await j("/api/cart");
+  if(request!==cartRequest)return;
   Object.keys(cartq).forEach(k=>delete cartq[k]);cartItems.clear();
   d.items.forEach(p=>{cartq[p.id]=p.qty;cartItems.set(p.id,p)});
-  $("#cartTxt").textContent=d.items.length?money(d.total):"Кошик";
+  const manual=d.manual||[],unknown=manual.filter(x=>x.cents==null).length;
+  const known=d.knownCents??Math.round(d.total*100);
+  const unpriced=unknown&&!d.items.length&&unknown===manual.length;
+  const total=unpriced?"Без ціни":(unknown?"від ":"")+money(known/100);
+  $("#cartTxt").textContent=unpriced?"Кошик · "+unknown:d.items.length||manual.length?total:"Кошик";
   $("#dlist").innerHTML=d.items.map(p=>`<div class="ci">${productPhoto(p.img)}<div>
     <div class="ct">${esc(p.title)}</div><div class="u">${money(p.price)}${p.weighted&&p.ratio?" / "+esc(p.ratio):""}</div>
     <div class="qty"><button class="dm" data-id="${esc(p.id)}" aria-label="Менше">${IMINUS}</button><span>${qtyTxt(p,p.qty)}</span><button class="dp" data-id="${esc(p.id)}" aria-label="Більше">${IPLUS}</button><button class="dx" data-id="${esc(p.id)}" title="Прибрати">✕</button></div></div>
-    <b>${money(p.cost)}</b></div>`).join("")||'<p class="u" style="padding:16px 0">Кошик порожній — додайте товари кнопкою «У кошик».</p>';
-  $("#dtotal").textContent=money(d.total);
+    <b>${money(p.cost)}</b></div>`).join("")||(!manual.length?'<p class="u" style="padding:16px 0">Кошик порожній. Додайте товари з каталогу або впишіть свої у списку.</p>':"");
+  if(manual.length){
+    const section=document.createElement("section");
+    section.className="drawerManual";
+    section.innerHTML='<a href="/shop.html#cart">Мої товари · Змінити у списку ↗</a>'+
+      manual.map(x=>`<div><span>${esc(x.title)}<small>${esc(x.quantity)}</small></span><b>${x.cents==null?"Без ціни":money(x.cents/100)}</b></div>`).join("");
+    $("#dlist").append(section);
+  }
+  $("#dtotal").textContent=total;
+  const budget=$("#drawerBudget");
+  budget.hidden=d.budget==null;
+  if(!budget.hidden){
+    const delta=d.budget-known;
+    budget.classList.toggle("over",delta<0);
+    budget.textContent=(delta<0?"Понад бюджет на ":"До ліміту ")+money(Math.abs(delta)/100)+" · ліміт "+money(d.budget/100);
+  }
   $("#dsave").textContent=(d.save>0.005?`Економія завдяки знижкам: ${money(d.save)}. `:"")+(d.missing?`У цьому магазині немає ${d.missing} товарів з кошика.`:"");
   $("#dclear").hidden=!d.items.length;
+  $("#dclear").textContent=manual.length?"Прибрати товари каталогу":"Очистити кошик";
 }
 $("#grid").onclick=e=>{
   const tileEl=e.target.closest(".t");
@@ -422,7 +447,11 @@ document.addEventListener("click",e=>{
   history.replaceState({...history.state,catalogView:view},"");
   sessionStorage.setItem(catalogKey,JSON.stringify(view));
 },true);
-window.addEventListener("pageshow",e=>{if(e.persisted)sessionStorage.removeItem(catalogKey)});
+window.addEventListener("pageshow",e=>{
+  if(!e.persisted)return;
+  sessionStorage.removeItem(catalogKey);
+  loadCart().catch(()=>{});
+});
 function positionCatalog(view){
   $("aside").scrollTop=view.side;
   $("#cats").scrollLeft=view.left;
@@ -634,7 +663,10 @@ if(window.pcAdmin||window.localPC){
      document.dispatchEvent(new CustomEvent("kitchen-sync"));
    if(old&&(old.menu!==state.menu||old.draft!==state.draft||old.pantry!==state.pantry))
      document.dispatchEvent(new CustomEvent("profile-menu",{detail:{old,state}}));
-   if(old&&old.marks===state.marks)return;
+   if(old&&old.marks===state.marks){
+     if(old.trip!==state.trip)await loadCart();
+     return;
+   }
    await Promise.all([marks(),loadCart()]);
    for(const el of document.querySelectorAll("#grid .t")){
      const p=byId.get(el.dataset.id);if(p)el.outerHTML=tile(p);

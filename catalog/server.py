@@ -88,6 +88,7 @@ def init(private=False):
         else:
             guests.init(c)
         planner.init_pantry(c)
+        trips.init(c)
         have = {r[1] for r in c.execute("PRAGMA table_info(products)")}
         for k, t in NEW_COLS.items():  # миграция старой базы
             if k not in have:
@@ -500,12 +501,17 @@ def update_on_start():
 
 def prepare_profile():
     with db() as c:
-        if c.execute("PRAGMA user_version").fetchone()[0] >= 2:
+        if c.execute("PRAGMA user_version").fetchone()[0] >= 3:
             return
     with lock:
-        init(private=True)
         with db() as c:
-            c.execute("PRAGMA user_version=2")
+            version = c.execute("PRAGMA user_version").fetchone()[0]
+        if version < 2:
+            init(private=True)
+        with db() as c:
+            if version == 2:
+                trips.init(c)
+            c.execute("PRAGMA user_version=3")
 
 
 @app.before_request
@@ -753,8 +759,9 @@ def profile_sync():
                        menu=version("SELECT id,confirmed FROM purchases WHERE confirmed IS NOT NULL ORDER BY id"),
                        draft=version("SELECT id,created FROM purchases WHERE confirmed IS NULL ORDER BY created DESC"),
                        pantry=version("SELECT source,amount FROM pantry ORDER BY source"),
-                       trip=version("SELECT k,v FROM kv WHERE k IN (?,?) ORDER BY k",
-                                    ("trip:"+g.market, "updated:"+g.market)),
+                       trip=version("""SELECT k,v FROM kv WHERE k IN (?,?,?)
+                                       UNION ALL SELECT id,revision FROM trip_entries WHERE branch=? ORDER BY 1""",
+                                    ("trip:"+g.market, "updated:"+g.market, "trip-budget:"+g.market, g.market)),
                        marks=version("SELECT id,ts,NULL FROM fav UNION ALL SELECT id,ts,qty FROM cart"))
 
 
@@ -981,7 +988,8 @@ def api_cart_clear():
 @app.get("/api/cart")
 def api_cart():
     with db() as c:
-        return jsonify(trips.cart_data(c, g.market))
+        c.execute("BEGIN")
+        return jsonify(trips.cart_preview(c, g.market))
 
 
 def main():

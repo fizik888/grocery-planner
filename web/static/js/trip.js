@@ -50,11 +50,19 @@ function read(key,fallback){
   try{return JSON.parse(store.getItem(prefix+key))??fallback}catch{return fallback}
 }
 function persist(key,value){
-  try{store.setItem(prefix+key,JSON.stringify(value))}
-  catch{warn("Бракує місця для збереження на пристрої. Не закривайте сторінку до синхронізації.")}
+  try{store.setItem(prefix+key,JSON.stringify(value));return true}
+  catch{warn("Бракує місця для збереження на пристрої. Не закривайте сторінку до синхронізації.");return false}
 }
 let cache=window.guestProfile?null:read("tripData",null);
 let pending=read("tripQueue.v1",{});
+const localAdds=window.guestProfile?{}:read("tripAdds.v1",{});
+const localKey=id=>"local:"+id;
+const waiting=branch=>Object.values(localAdds).filter(x=>x.branch===branch&&!x.error);
+function manualItems(list){
+  const saved=list.manual||[];
+  const local=waiting(list.branch).filter(x=>x.listId===list.id&&!saved.some(entry=>entry.id===x.id));
+  return [...saved,...local.map(x=>({...x,local:true,mark:{key:localKey(x.id),on:false,rev:""}}))];
+}
 let legacy=read("tripTicks",{});
 let wanted=startId||store.getItem(prefix+"tripSelected")||"";
 let current,cart,rows=[],sending=false,offline=false,needsReload=false,previous=null,toastTimer;
@@ -62,7 +70,14 @@ let rowViews=[],groupViews=[],refreshTimer,serial=0;
 const active = m => pending[m.key]?.on??m.on;
 const joined = () => !!current?.includeCart&&active(current.includeCart);
 const sum = (parts,field="cents") => parts.reduce((s,p)=>s+p[field],0);
-const allMarks = lists => lists.flatMap(x=>[x.includeCart,...x.items.map(item=>item.mark)].filter(Boolean));
+const listItems = list => [...list.items,...manualItems(list)];
+const allMarks = lists => lists.flatMap(x=>[x.includeCart,...listItems(x).map(item=>item.mark)].filter(Boolean));
+const hasPrice = part => part.cents!=null;
+const subtotal = parts => {
+  const known=parts.filter(hasPrice);
+  if(!known.length&&parts.length)return "Без ціни";
+  return (known.length<parts.length?"від ":"")+money(sum(known));
+};
 const partsTaken = row => row.parts.filter(x=>active(x.mark));
 const partsLeft = row => row.parts.filter(x=>!active(x.mark));
 const picked = row => row.parts.every(x=>active(x.mark));
@@ -113,6 +128,10 @@ function queueSave(){
 function mergeRows(){
   const result=new Map();
   for(const source of joined()?[current,cart]:[current]){
+    for(const entry of manualItems(source)){
+      result.set("entry-"+entry.id,{manual:entry,listId:source.id,title:entry.title,
+        cat:"Мої товари",parts:[entry],menu:[],cart:[]});
+    }
     for(const part of source.items){
       const token=JSON.stringify([part.id,part.weighted]);
       if(!result.has(token)){
@@ -127,6 +146,7 @@ function mergeRows(){
   return [...result.values()];
 }
 function description(row){
+  if(row.manual)return joined()?(row.listId===cart.id?"Кошик":"Список меню"):"";
   if(row.menu.length&&row.cart.length){
     return "Меню "+quantity(sum(row.menu,"qty"),row.unit)+" + кошик "+quantity(sum(row.cart,"qty"),row.unit);
   }
@@ -134,12 +154,14 @@ function description(row){
 }
 function updateTotals(){
   const parts=rows.flatMap(x=>x.parts);
-  const total=sum(parts),spent=sum(parts.filter(x=>active(x.mark)));
+  const total=sum(parts.filter(hasPrice)),unknown=parts.filter(x=>!hasPrice(x)).length;
   const count=rows.filter(picked).length;
   $("#count").textContent="Взято "+count+" із "+rows.length;
-  $("#spent").textContent=money(spent);
-  $("#remaining").textContent="Залишилось "+money(total-spent);
-  $("#total").textContent="Усього "+money(total);
+  $("#spent").textContent=subtotal(parts.filter(x=>active(x.mark)));
+  $("#remaining").textContent="Залишилось "+subtotal(parts.filter(x=>!active(x.mark)));
+  $("#total").textContent="Усього "+subtotal(parts);
+  $("#unpriced").hidden=!unknown;
+  $("#unpriced").textContent="Без ціни · "+unknown+" поз. Не враховано в сумі.";
   $("#bar").max=rows.length||1;
   $("#bar").value=count;
   $("#totals").classList.toggle("complete",!!count&&count===rows.length);
@@ -148,10 +170,11 @@ function updateTotals(){
   if(!budget.hidden){
     const delta=current.budget-total;
     budget.classList.toggle("over",delta<0);
-    budget.textContent=(delta<0?"Понад бюджет на ":"Запас бюджету ")+money(Math.abs(delta))+" · ліміт "+money(current.budget);
+    budget.textContent=(delta<0?"Понад бюджет на ":"До ліміту ")+money(Math.abs(delta))+" · бюджет "+money(current.budget);
   }
   $("#reset").disabled=!parts.some(x=>active(x.mark));
   $("#copy").disabled=!rows.length;
+  if($("#copyDialog").open)makeCopy();
   const missing=current===cart||joined()?cart.missing:0;
   $("#missing").hidden=!missing;
   $("#missing").textContent="Не знайдено в каталозі "+missing+" поз. з кошика. Їх не враховано в сумі.";
@@ -179,13 +202,13 @@ function renderItems(){
   const groups=new Map();
   for(const row of rows){
     if(dept&&dept!==row.cat)continue;
-    const text=normalize([row.title,row.cat,description(row)].join(" "));
+    const text=normalize([row.title,row.cat,row.manual?.quantity,description(row)].join(" "));
     if(!words.every(x=>text.includes(x)))continue;
     if(!groups.has(row.cat))groups.set(row.cat,[]);
     groups.get(row.cat).push(row);
   }
   const hide=$("#hide").checked;
-  for(const [name,items] of [...groups].sort(([a],[b])=>a.localeCompare(b,"uk"))){
+  for(const [name,items] of [...groups].sort(([a],[b])=>Number(b==="Мої товари")-Number(a==="Мої товари")||a.localeCompare(b,"uk"))){
     const visible=hide?items.filter(row=>!picked(row)):items;
     if(!visible.length)continue;
     const heading=element("h2","departmentTitle");
@@ -199,20 +222,33 @@ function renderItems(){
       const box=element("input","tick");box.type="checkbox";
       box.id="tick"+rowViews.length;
       const photoButton=element("button","zoom");
-      photoButton.setAttribute("aria-label","Деталі · "+row.title);
-      photoButton.append(photo(row.img));
-      photoButton.onclick=()=>openDetails(row);
+      if(row.manual?.local){
+        photoButton.classList.add("editEntry");
+        photoButton.setAttribute("aria-label","Синхронізувати · "+row.title);
+        photoButton.append(icon("reloadIcon"));
+        photoButton.onclick=()=>sync(true);
+      }else if(row.manual){
+        photoButton.classList.add("editEntry");
+        photoButton.setAttribute("aria-label","Редагувати · "+row.title);
+        photoButton.append(icon("editIcon"));
+        photoButton.onclick=()=>openEntry(row);
+      }else{
+        photoButton.setAttribute("aria-label","Деталі · "+row.title);
+        photoButton.append(photo(row.img));
+        photoButton.onclick=()=>openDetails(row);
+      }
       const label=element("label","lineText");
       label.htmlFor=box.id;
       const details=element("span","lineDetails");
-      const qty=sum(row.parts,"qty");
+      const qty=row.manual?null:sum(row.parts,"qty");
       const partInfo=element("small","partial");
-      details.append(element("span","itemName",row.title),element("small","qtyLine",quantity(qty,row.unit)),partInfo);
+      details.append(element("span","itemName",row.title),element("small","qtyLine",row.manual?.quantity??quantity(qty,row.unit)),partInfo);
       if(description(row))details.append(element("small","partOrigin",description(row)));
+      if(row.manual?.local)details.append(element("small","partOrigin","На пристрої · очікує синхронізації"));
       if(row.capacity!=null&&qty>row.capacity){
         details.append(element("small","stockWarning",row.capacity===0?"Немає в наявності":"У магазині лише "+quantity(row.capacity,row.unit)));
       }
-      label.append(details,element("b","itemPrice",money(sum(row.parts))));
+      label.append(details,element("b","itemPrice",subtotal(row.parts)));
       line.append(box,photoButton,label);
       section.append(line);
       rowViews.push({row,box,line,partInfo});
@@ -227,7 +263,7 @@ function renderItems(){
     const text=!rows.length?(current===cart?"Кошик порожній":"Немає товарів для покупки"):
        complete?"Усе взято":"Нічого не знайдено";
     empty.append(icon(complete?"checkIcon":rows.length?"searchIcon":"cartIcon"),element("h2",null,text));
-    if(!rows.length)empty.append(element("p",null,current===cart||joined()?"Додавайте товари з каталогу кнопкою вгорі.":"Усі продукти для меню є вдома."));
+    if(!rows.length)empty.append(element("p",null,!current.branch?"Спочатку виберіть магазин у каталозі.":current===cart||joined()?"Додайте товари з каталогу або впишіть свої вручну.":"Для меню все є вдома. За потреби додайте свої товари."));
     else {
       const reset=element("button",null,"Показати весь список");
       reset.onclick=()=>{$("#hide").checked=false;store.setItem(prefix+"hideTaken","0");resetFilters()};
@@ -250,23 +286,28 @@ $("#reset").onclick=()=>{
   changeMarks(rows.flatMap(row=>partsTaken(row).map(part=>({mark:part.mark,on:false}))));
 };
 function render(){
+  showUnsent();
   const menu=current!==cart;
   $("#layout").hidden=false;
   $("#loading").hidden=true;
   $(".storeLine").hidden=false;
   $("#store").textContent=current.label||"Виберіть магазин у каталозі";
   $("#menuInfo").hidden=!menu;
+  $("#editBudget").hidden=menu||!current.branch;
+  $("#editBudget span").textContent=cart.budget==null?"Задати бюджет кошика":"Змінити бюджет кошика";
   if(menu){
     $("#listHint").textContent=(current.kind==="draft"?"Чернетка на 24 год":"Підтверджено")+
       (current.dish?" · Порцій "+current.people:" · Днів "+current.days);
     $("#seeRecipes").href="/#"+current.kind+"-"+current.id;
     $("#includeCart").checked=joined();
-    $("#cartCaption").textContent="Додати кошик"+(cart.items.length?" · "+money(sum(cart.items)):"");
+    const extras=listItems(cart);
+    $("#cartCaption").textContent="Додати кошик"+(extras.length?" · "+subtotal(extras):"");
     $("#extraHint").hidden=!joined();
-    $("#extraHint").textContent=cart.items.length?"Кількість однакових товарів додається.":"Кошик порожній. Додайте товари з каталогу.";
+    $("#extraHint").textContent=extras.length?"Кількість однакових товарів із каталогу додається.":"Кошик порожній. Додайте товари з каталогу.";
   }
   if(fromPlan)$("#backCatalog").href=current.kind==="draft"?draftBack(current.id):current.kind==="confirmed"?"/#confirmed-"+current.id:"/#plan";
-  $("#addProduct").hidden=!current.branch||menu&&!joined();
+  $("#addProduct").hidden=!current.branch;
+  $("#addProduct span").textContent=menu&&!joined()?"Додати своє":"Додати товар";
   rows=mergeRows();
   const selected=$("#department").value;
   const categories=[...new Set(rows.map(x=>x.cat))].sort((a,b)=>a.localeCompare(b,"uk"));
@@ -297,16 +338,17 @@ function show(lists){
   const last=current;
   cart=lists.find(x=>!x.kind);
   const preferred=lists.find(x=>wanted==="cart"?x===cart:x.id===wanted);
-  current=preferred||lists.find(x=>x.id===last?.id)||lists.find(x=>x.items.length)||cart;
+  current=preferred||lists.find(x=>x.id===last?.id)||lists.find(x=>listItems(x).length)||cart;
   if(last&&last.id!==current.id){
     dismiss();
     $("#findItem").value="";$("#department").value="";
     if(addWindow.open)addWindow.close();
+    if($("#copyDialog").open)$("#copyDialog").close();
   }
   picker.replaceChildren();
   for(const list of lists){
     const stamp=list.ts?" · "+date(list.ts):"";
-    picker.add(new Option(list.name+(list.dish?" · "+list.dish:"")+stamp+" · "+list.items.length+" поз.",list.id));
+    picker.add(new Option(list.name+(list.dish?" · "+list.dish:"")+stamp+" · "+listItems(list).length+" поз.",list.id));
   }
   picker.value=current.id;
   render();
@@ -315,7 +357,8 @@ function show(lists){
 
 function valid(lists){
   return Array.isArray(lists)&&lists.some(l=>!l.kind)&&lists.every(l=>
-    typeof l.branch==="string"&&Array.isArray(l.items)&&l.items.every(x=>typeof x.mark?.key==="string"));
+    typeof l.branch==="string"&&Array.isArray(l.items)&&(!l.manual||Array.isArray(l.manual))&&
+      listItems(l).every(x=>typeof x.mark?.key==="string"));
 }
 function importTicks(lists){
   // Only import checkmarks the server has never seen on this exact list and quantity.
@@ -332,7 +375,7 @@ function importTicks(lists){
   persist("tripQueue.v1",pending);
   persist("tripTicks",legacy);
 }
-function applyLists(lists){
+function applyLists(lists,redraw=false){
   const prior=cache?.lists;
   const oldJoin=joined();
   // Preserve focus and scroll position after ticking products or receiving remote checkmarks.
@@ -344,7 +387,7 @@ function applyLists(lists){
   }
   cache={lists,time:Date.now()};
   if(!window.guestProfile)persist("tripData",cache);
-  if(!current||prior!==lists)show(lists);
+  if(!current||prior!==lists||redraw)show(lists);
   else if(oldJoin!==joined())render();
   else{
     if($("#hide").checked)renderItems();else updateRows();
@@ -364,7 +407,57 @@ async function send(url,body,options={}){
     return await response.json();
   }finally{clearTimeout(timeout)}
 }
-const outbox=()=>Object.values(pending).filter(x=>x.branch===current?.branch);
+const outbox=()=>Object.values(pending).filter(x=>x.branch===current?.branch&&!x.key.startsWith("local:"));
+const needsSync=()=>outbox().length||waiting(current?.branch).length;
+function showUnsent(){
+  const panel=$("#unsentEntries");
+  panel.replaceChildren();
+  for(const x of Object.values(localAdds)){
+    if(x.branch!==current.branch||!x.error)continue;
+    const box=element("div","unsent");
+    const actions=element("div","unsentActions");
+    if(x.listId!==cart.id&&!cache.lists.some(list=>list.id===x.listId)){
+      const move=element("button",null,"До кошика");
+      move.onclick=()=>{
+        const recovered={...x,listId:cart.id};
+        delete recovered.error;
+        if(!persist("tripAdds.v1",{...localAdds,[x.id]:recovered}))return;
+        localAdds[x.id]=recovered;
+        picker.value=cart.id;selectList();queueSave();
+      };
+      actions.append(move);
+    }
+    const drop=element("button","discard","Видалити з пристрою");
+    drop.onclick=()=>{
+      if(!confirm("Видалити незбережений запис «"+x.title+"»?"))return;
+      delete localAdds[x.id];delete pending[localKey(x.id)];
+      persist("tripAdds.v1",localAdds);persist("tripQueue.v1",pending);showUnsent();
+    };
+    actions.append(drop);
+    box.append(element("strong",null,x.title+" · "+x.quantity+(x.cents==null?"":" · "+money(x.cents))),
+               element("span",null,"Не додано до списку. "+x.error),actions);
+    panel.append(box);
+  }
+  panel.hidden=!panel.childElementCount;
+}
+function acknowledgeAdds(sent,data){
+  if(!sent.length)return;
+  const saved=new Map(data.lists.flatMap(list=>list.manual||[]).map(x=>[x.id,x.mark]));
+  for(const entry of sent){
+    const key=localKey(entry.id),mark=saved.get(entry.id);
+    if(data.failedAdds?.[entry.id]||!mark){
+      localAdds[entry.id].error=data.failedAdds?.[entry.id]||"Перевірте список.";
+      continue;
+    }else{
+      // The user can change a checkmark while the addition is being sent.
+      const change=pending[key];
+      if(change&&change.on!==entry.on)localChange(mark,change.on);
+      delete localAdds[entry.id];
+    }
+    delete pending[key];
+  }
+  persist("tripAdds.v1",localAdds);
+}
 async function sync(manual=false){
   if(sending){needsReload=true;return}
   sending=true;
@@ -373,10 +466,12 @@ async function sync(manual=false){
   if(manual)status("Оновлюємо…","busy");
   try{
     const sent=outbox().slice(0,256);
-    const body=sent.length?{branch:current.branch,changes:sent}:null;
+    const adds=waiting(current?.branch).slice(0,12).map(x=>({...x,on:pending[localKey(x.id)]?.on??false}));
+    const body=sent.length||adds.length?{branch:current.branch,changes:sent,adds}:null;
     const data=await send("/api/trip",body,{keepalive:!!body});
     const lists=body?data.lists:data;
     if(!valid(lists))throw Error("Оновіть сторінку, щоб отримати нову версію списку.");
+    acknowledgeAdds(adds,data);
     const results=new Map(allMarks(lists).map(m=>[m.key,m]));
     const rejected=new Set(data.rejected||[]);
     for(const x of sent){
@@ -385,11 +480,11 @@ async function sync(manual=false){
     }
     persist("tripQueue.v1",pending);
     importTicks(lists);
-    applyLists(lists);
+    applyLists(lists,adds.length>0||rejected.size>0);
     if(rejected.size)warn("Цей товар уже змінився. Показуємо актуальну кількість та позначки.");
     else if(manual){warn("");notify("Список оновлено")}
     offline=false;
-    if(outbox().length)needsReload=true;
+    if(needsSync())needsReload=true;
     status(needsReload?"Зберігаємо…":"Оновлено "+clock(cache.time),needsReload?"busy":"");
   }catch(err){
     if(err.status===409&&current){
@@ -403,7 +498,7 @@ async function sync(manual=false){
       warn(err.message);
     }else{
       offline=true;
-      status(outbox().length?"Офлайн · є зміни":cache?.time?"Офлайн · "+clock(cache.time):"Немає зв’язку","offline");
+      status(needsSync()?"Офлайн · є зміни":cache?.time?"Офлайн · "+clock(cache.time):"Немає зв’язку","offline");
       if(!current)$("#loading").textContent="Список недоступний. Перевірте з’єднання та натисніть кнопку оновлення.";
       if(manual||err.status)warn(err.status?err.message:"Не вдалося з’єднатися з ПК. Спробуємо ще раз автоматично.");
     }
@@ -417,7 +512,7 @@ $("#reload").onclick=()=>sync(true);
 let signature="",checking=false;
 async function checkUpdates(){
   if(document.hidden||checking||sending)return;
-  if(offline||outbox().length)return sync();
+  if(offline||needsSync())return sync();
   if(!window.localPC&&!window.pcAdmin)return;
   checking=true;
   try{
@@ -430,29 +525,42 @@ async function checkUpdates(){
 }
 function makeCopy(){
   const remaining=$("#remainingOnly").checked;
+  const prices=$("#includePrices").checked;
   const sections=new Map();
-  let total=0;
+  const included=[];
   for(const row of rows){
     const parts=remaining?partsLeft(row):row.parts;
     if(!parts.length)continue;
     if(!sections.has(row.cat))sections.set(row.cat,[]);
-    const qty=quantity(sum(parts,"qty"),row.unit),cost=sum(parts);
-    sections.get(row.cat).push("• "+row.title+" — "+qty+" · "+money(cost));
-    total+=cost;
+    const qty=row.manual?.quantity??quantity(sum(parts,"qty"),row.unit);
+    sections.get(row.cat).push("• "+row.title+" — "+qty+(prices?" · "+subtotal(parts):""));
+    included.push(...parts);
   }
   const lines=[remaining?"Ще потрібно купити":"Список покупок"];
-  if(current.label)lines.push(current.label);
+  if($("#includeStore").checked&&current.label)lines.push(current.label);
   for(const [name,items] of [...sections].sort(([a],[b])=>a.localeCompare(b,"uk")))lines.push("",name,...items);
-  $("#copyText").value=sections.size?[...lines,"","Разом "+money(total)].join("\n"):"Усе взято";
+  if(prices&&included.some(hasPrice))lines.push("","Разом "+subtotal(included));
+  $("#copyText").value=sections.size?lines.join("\n"):"Усе взято";
   $("#copyHint").textContent=sections.size?"":"Зніміть позначку вище, щоб скопіювати весь список.";
-  $("#copyNow").disabled=!sections.size;
+  $("#copyNow").disabled=$("#shareNow").disabled=!sections.size;
 }
 $("#copy").onclick=()=>{
   $("#remainingOnly").checked=!rows.every(picked);
+  $("#includeStore").checked=false;
+  $("#includeStore").parentElement.hidden=!current.label;
+  $("#shareNow").hidden=typeof navigator.share!=="function";
   makeCopy();
   $("#copyDialog").showModal();
 };
-$("#remainingOnly").onchange=makeCopy;
+$("#remainingOnly").onchange=$("#includePrices").onchange=$("#includeStore").onchange=makeCopy;
+$("#shareNow").onclick=async()=>{
+  try{
+    await navigator.share({text:$("#copyText").value});
+    $("#copyDialog").close();
+  }catch(err){
+    if(err.name!=="AbortError")$("#copyHint").textContent="Не вдалося відкрити меню. Скопіюйте список вручну.";
+  }
+};
 $("#copyNow").onclick=async()=>{
   const text=$("#copyText");
   try{await navigator.clipboard.writeText(text.value)}
@@ -476,6 +584,114 @@ for(const dialog of [$("#copyDialog"),addWindow]){
 }
 
 const hits=$("#productHits"), query=$("#productQuery"), detail=$("#productDetail");
+const form=$("#entryForm"),tabs=$("#entryTabs"),amount=$("#entryAmount");
+let entryDraft=null;
+function tabMode(view,canSwitch=false){
+  tabs.hidden=!canSwitch;
+  $("#catalogTab").setAttribute("aria-pressed",String(view==="catalog"));
+  $("#manualTab").setAttribute("aria-pressed",String(view==="manual"));
+  form.hidden=view!=="manual";
+  detail.hidden=view!=="detail";
+  $("#catalogSearch").hidden=view!=="catalog";
+  $("#productBody").scrollTop=0;
+}
+const entryId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
+function parseCents(text){
+  const value=text.replace(/[ \u00a0\u202f]/g,"").replace(",",".");
+  if(!value)return null;
+  if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(value))return NaN;
+  const [whole,fraction=""]=value.split(".");
+  return Number(whole)*100+Number(fraction.padEnd(2,"0"));
+}
+function openEntry(row=null,budget=false){
+  clearTimeout(queryTimer);
+  const token=++serial,entry=row?.manual,branch=current.branch;
+  const listId=row?.listId||current.id;
+  const before=budget?cart.budget??null:entry?.cents??null;
+  const id=entry?.id||entryId();
+  const name=$("#entryName"),qty=$("#entryQuantity"),del=$("#entryDelete"),error=$("#entryError");
+  const canSwitch=!budget&&!entry&&!offline&&navigator.onLine&&(current===cart||joined());
+  tabMode("manual",canSwitch);
+  $("#productTitle").textContent=budget?"Бюджет кошика":entry?"Редагувати товар":"Додати товар";
+  $("#entryFields").hidden=budget;
+  name.disabled=qty.disabled=budget;
+  const draft=canSwitch?entryDraft:null;
+  name.value=entry?.title??draft?.title??(canSwitch?query.value.trim().slice(0,120):"");
+  qty.value=entry?.quantity??draft?.quantity??"";
+  amount.value=draft?.amount??(before==null?"":(before/100).toFixed(2).replace(".",","));
+  amount.placeholder=budget?"Наприклад, 800":"Без ціни";
+  amount.required=budget;
+  $("#amountLabel").textContent=budget?"Ліміт, ₴":"Сума за все, ₴";
+  $("#entryHelp").textContent=budget?"Ліміт діє для кошика цього магазину. У меню залишається його власний бюджет.":
+    (listId===cart.id?"Додаємо до кошика цього магазину.":"Додаємо до списку меню. Рецепти не зміняться.")+
+    " Суму можна вказати пізніше.";
+  if(entry&&active(entry.mark))$("#entryHelp").textContent="Зміна назви або кількості зніме позначку «взято». Суму можна змінити окремо.";
+  if((offline||!navigator.onLine)&&!budget&&!entry&&!window.guestProfile){
+    $("#entryHelp").textContent="Збережемо на пристрої та додамо до цього списку, коли відновиться зв’язок.";
+  }
+  error.hidden=true;
+  $("#entrySave").textContent=entry||budget?"Зберегти":"Додати до списку";
+  del.hidden=budget?before==null:!entry;
+  del.textContent=budget?"Прибрати ліміт":"Видалити зі списку";
+  function problem(text){
+    error.textContent=text;
+    error.hidden=false;
+  }
+  async function submit(remove){
+    if(form.inert||token!==serial)return;
+    const cents=remove?null:parseCents(amount.value);
+    if(!remove){
+      if(!budget&&!name.value.trim()){problem("Вкажіть назву товару.");name.focus();return}
+      if((budget&&!cents)||Number.isNaN(cents)||cents>100000000){
+        problem("Вкажіть суму до 1 000 000 ₴, наприклад 49,90.");amount.focus();return;
+      }
+    }
+    const payload=budget?{action:"budget",branch,cents,before}:{
+      action:remove?"delete":entry?"edit":"add",branch,listId,id,revision:entry?.revision,
+      title:name.value.trim(),quantity:qty.value.trim()||"1 шт.",cents
+    };
+    const canQueue=!window.guestProfile&&payload.action==="add";
+    function queueEntry(){
+      if(!persist("tripAdds.v1",{...localAdds,[id]:payload})){
+        problem("Бракує місця на пристрої. Під’єднайтеся до мережі й повторіть спробу.");
+        return;
+      }
+      localAdds[id]=payload;
+      addWindow.close();
+      $("#findItem").value="";$("#department").value="";
+      offline=true;
+      show(cache.lists);queueSave();
+      notify("На пристрої · додамо після підключення");
+    }
+    if(canQueue&&(offline||!navigator.onLine)){queueEntry();return}
+    form.inert=tabs.inert=true;
+    error.hidden=true;
+    try{
+      await send("/api/trip/entry",payload);
+      if(token===serial){
+        addWindow.close();
+        if(!entry&&!budget){$("#findItem").value="";$("#department").value=""}
+        notify(budget?(remove?"Ліміт прибрано":"Бюджет збережено"):remove?"Товар видалено":entry?"Зміни збережено":"Додано до списку");
+      }
+      await sync();
+    }catch(err){
+      if(token===serial&&canQueue&&!err.status){queueEntry();return}
+      if(token===serial)problem(err.status?err.message:"Немає зв’язку з ПК. Дані залишилися у формі. Повторіть спробу.");
+      if(err.status===409)await sync();
+    }finally{form.inert=tabs.inert=false}
+  }
+  form.onsubmit=e=>{e.preventDefault();submit(false)};
+  del.onclick=()=>{if(budget||confirm("Видалити «"+entry.title+"» зі списку?"))submit(true)};
+  if(!addWindow.open)addWindow.showModal();
+  (budget?amount:name).focus({preventScroll:true});
+}
+$("#editBudget").onclick=()=>openEntry(null,true);
+$("#manualTab").onclick=()=>{if(form.hidden)openEntry()};
+$("#catalogTab").onclick=()=>{
+  if(form.hidden)return;
+  entryDraft={title:$("#entryName").value,quantity:$("#entryQuantity").value,amount:amount.value};
+  showCatalog();
+};
 const productRate=p=>p.rate??(p.weighted?p.unit_price||p.price*10:p.price);
 const costAt=(p,qty)=>Math.floor(qty*productRate(p)*(p.weighted?.1:100)+.50000001);
 let queryTimer,searchTop=0;
@@ -517,20 +733,24 @@ function searchProducts(append=false){
 }
 function showCatalog(back=false){
   $("#productTitle").textContent="Додати товар";
-  detail.hidden=true;
-  $("#catalogSearch").hidden=false;
+  tabMode("catalog",true);
   if(!back){
-    query.value="";$("#favoritesOnly").checked=false;
-    addWindow.showModal();
+    if(!addWindow.open){
+      query.value="";$("#favoritesOnly").checked=false;
+      addWindow.showModal();
+    }
     query.focus({preventScroll:true});
     searchProducts();
   }
   $("#productBody").scrollTop=back?searchTop:0;
 }
-$("#addProduct").onclick=()=>showCatalog();
+$("#addProduct").onclick=()=>!offline&&navigator.onLine&&(current===cart||joined())?showCatalog():openEntry();
 query.oninput=$("#favoritesOnly").onchange=()=>searchProducts();
 $("#moreHits").onclick=()=>searchProducts(true);
-addWindow.addEventListener("close",()=>{serial++;clearTimeout(queryTimer);detail.replaceChildren();hits.replaceChildren()});
+addWindow.addEventListener("close",()=>{
+  serial++;clearTimeout(queryTimer);detail.replaceChildren();hits.replaceChildren();form.reset();entryDraft=null;
+  query.value="";
+});
 function openDetails(row,hit=null){
   const extra=row?.cart[0]||cart.items.find(x=>x.id===hit?.id);
   const p=hit||extra||row.menu[0];
@@ -538,7 +758,7 @@ function openDetails(row,hit=null){
   const fromSearch=!!hit, writable=!!hit||!!extra;
   const token=++serial;
   if(fromSearch)searchTop=$("#productBody").scrollTop;
-  $("#catalogSearch").hidden=true;detail.hidden=false;
+  tabMode("detail");
   detail.replaceChildren();
   $("#productTitle").textContent=writable?"Товар у кошику":"Про товар";
   if(fromSearch){
@@ -640,7 +860,7 @@ if(!window.guestProfile&&"serviceWorker" in navigator)navigator.serviceWorker.re
 window.addEventListener("online",()=>sync());
 window.addEventListener("pageshow",e=>{if(e.persisted)sync()});
 function flush(){
-  if(outbox().length&&!sending)sync();
+  if(needsSync()&&!sending)sync();
 }
 window.addEventListener("pagehide",flush);
 document.addEventListener("visibilitychange",()=>{

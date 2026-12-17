@@ -569,6 +569,14 @@ dialog.kWindow[open]{display:flex;flex-direction:column}
 #drawer .dh,#drawer .df{background:var(--card)}
 #drawer .qty button{color:var(--brandText)}
 #drawer .dt{font-weight:800;letter-spacing:-.025em}
+.drawerManual{padding-bottom:8px}
+.drawerManual a{display:flex;align-items:center;min-height:46px;font-size:14px;font-weight:740;color:var(--brandText)}
+.drawerManual div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px;font-weight:650}
+.drawerManual span{overflow-wrap:anywhere;min-width:0}
+.drawerManual b{white-space:nowrap}
+.drawerManual small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+#drawerBudget{color:var(--ok);font-size:13px;font-weight:720}
+#drawerBudget.over{color:var(--sale)}
 #drawer .ct:hover{color:var(--brandText)}
 #guestDialog .accessTabs button[aria-pressed=true]{color:var(--brandText);background:var(--card);font-weight:800}
 #guestDialog .chk:has(:checked){background:var(--brandSoft);border-color:transparent}

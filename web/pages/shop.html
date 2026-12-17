@@ -30,6 +30,8 @@ applyTheme();
  <symbol id="reloadIcon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 15-6l3 4m0-6v6h-6M21 13a9 9 0 0 1-15 6l-3-4m0 6v-6h6"/></symbol>
  <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16a2 2 0 0 1-1-2V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 1"/></symbol>
  <symbol id="plusIcon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="editIcon" viewBox="0 0 24 24"><path d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1 1-6Zm10-10 5 5"/></symbol>
+ <symbol id="shareIcon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><path d="m8 11 7-5m-7 7 7 5"/></symbol>
  <symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
  <symbol id="locationIcon" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
  <symbol id="cartIcon" viewBox="0 0 24 24"><path d="M2 9h20l-3 11H5L2 9Zm4 0 4-6m8 6-4-6M9 13v3m6-3v3"/></symbol>
@@ -43,19 +45,21 @@ applyTheme();
   <a id="backCatalog" href="/"><svg aria-hidden="true"><use href="#backIcon"/></svg><span>Каталог</span></a>
   <span id="status" role="status">Завантаження…</span>
   <button id="reload" aria-label="Оновити список" title="Оновити список"><svg aria-hidden="true"><use href="#reloadIcon"/></svg></button>
-  <button id="copy" disabled aria-label="Копіювати список" title="Копіювати список"><svg aria-hidden="true"><use href="#copyIcon"/></svg><span>Копіювати</span></button>
+  <button id="copy" disabled aria-label="Поділитися або скопіювати список" title="Поділитися або скопіювати список"><svg aria-hidden="true"><use href="#shareIcon"/></svg><span>Поділитися</span></button>
  </div>
 </header>
 <div class="pageWidth">
  <div class="tripTitle"><h1>Список покупок</h1>
-  <button class="main" id="addProduct" hidden><svg aria-hidden="true"><use href="#plusIcon"/></svg>Додати товар</button>
+  <button class="main" id="addProduct" hidden><svg aria-hidden="true"><use href="#plusIcon"/></svg><span>Додати товар</span></button>
  </div>
  <div class="storeLine" hidden><svg aria-hidden="true"><use href="#locationIcon"/></svg><span id="store"></span></div>
  <div id="alertBox" role="alert" hidden><span></span><button aria-label="Приховати повідомлення"><svg aria-hidden="true"><use href="#closeIcon"/></svg></button></div>
+ <div id="unsentEntries" aria-live="polite" hidden></div>
  <div id="layout" hidden>
   <aside class="side">
    <div class="sourcePanel">
     <select id="source" aria-label="Вибір списку"></select>
+    <button id="editBudget" hidden><svg aria-hidden="true"><use href="#editIcon"/></svg><span>Задати бюджет кошика</span></button>
     <div id="menuInfo" hidden>
      <div class="helperLine"><small id="listHint"></small><a id="seeRecipes">Рецепти ↗</a></div>
      <label class="extraLabel" for="includeCart"><svg aria-hidden="true"><use href="#cartIcon"/></svg><span id="cartCaption">Додати кошик</span><input type="checkbox" id="includeCart" class="toggle"></label>
@@ -67,6 +71,7 @@ applyTheme();
     <progress id="bar" value="0" max="1" aria-label="Прогрес покупок"></progress>
     <div class="sumLine"><span id="remaining"></span><span id="total"></span></div>
     <div id="budget" hidden></div>
+    <div id="unpriced" hidden></div>
    </div>
    <div id="listNotes"><p id="missing" hidden></p>
     <p>Позначки не підтверджують покупку й не змінюють домашні запаси.</p>
@@ -91,6 +96,21 @@ applyTheme();
 <dialog id="productDialog" aria-labelledby="productTitle">
  <div class="modalTitle"><h2 id="productTitle">Додати товар</h2><button aria-label="Закрити" class="closeDialog"><svg aria-hidden="true"><use href="#closeIcon"/></svg></button></div>
  <div id="productBody">
+  <div id="entryTabs" role="group" aria-label="Спосіб додавання" hidden>
+   <button id="catalogTab" aria-pressed="true">З каталогу</button>
+   <button id="manualTab" aria-pressed="false">Вручну</button>
+  </div>
+  <form id="entryForm" hidden>
+   <div id="entryFields">
+    <label>Назва<input id="entryName" type="text" required maxlength="120" placeholder="Наприклад, пакети для сміття" autocomplete="off"></label>
+    <label>Кількість<input id="entryQuantity" type="text" maxlength="40" placeholder="1 шт." autocomplete="off"></label>
+   </div>
+   <label><span id="amountLabel">Сума за все, ₴</span><input id="entryAmount" type="text" inputmode="decimal" maxlength="12" placeholder="Без ціни" autocomplete="off"></label>
+   <p id="entryHelp"></p>
+   <p id="entryError" role="alert" hidden></p>
+   <button class="main" id="entrySave" type="submit">Додати до списку</button>
+   <button id="entryDelete" type="button" hidden>Видалити зі списку</button>
+  </form>
   <div id="catalogSearch">
    <label class="searchBox"><svg aria-hidden="true"><use href="#searchIcon"/></svg><input id="productQuery" type="search" placeholder="Назва товару" aria-label="Пошук у каталозі" autocomplete="off"></label>
    <div class="options"><label><input class="toggle" id="favoritesOnly" type="checkbox"> Лише обране</label><small id="productCount"></small></div>
@@ -101,11 +121,17 @@ applyTheme();
  </div>
 </dialog>
 <dialog id="copyDialog" aria-labelledby="copyTitle">
- <div class="modalTitle"><h2 id="copyTitle">Копіювати список</h2><button aria-label="Закрити" class="closeDialog"><svg aria-hidden="true"><use href="#closeIcon"/></svg></button></div>
+ <div class="modalTitle"><h2 id="copyTitle">Поділитися списком</h2><button aria-label="Закрити" class="closeDialog"><svg aria-hidden="true"><use href="#closeIcon"/></svg></button></div>
  <div class="copyBody">
   <label><input id="remainingOnly" type="checkbox" class="toggle" checked> Лише те, що залишилось</label>
+  <label><input id="includePrices" type="checkbox" class="toggle" checked> Додати ціни та суму</label>
+  <label><input id="includeStore" type="checkbox" class="toggle"> Додати магазин і адресу</label>
   <textarea id="copyText" rows="10" aria-label="Текст списку" readonly></textarea>
-  <button class="main" id="copyNow">Копіювати</button><small id="copyHint" role="status"></small>
+  <div class="copyActions">
+   <button class="main" id="copyNow"><svg aria-hidden="true"><use href="#copyIcon"/></svg>Копіювати</button>
+   <button id="shareNow" hidden><svg aria-hidden="true"><use href="#shareIcon"/></svg>Поділитися</button>
+  </div>
+  <small id="copyHint" role="status"></small>
  </div>
 </dialog>
 <script src="/trip.js"></script>

@@ -34,11 +34,17 @@ body.shopping{margin:0;background:var(--bg);color:var(--ink);padding-bottom:max(
 .shopping #store{font-weight:570;font-size:14px;min-height:0;max-width:none;overflow-wrap:anywhere}
 #alertBox{background:var(--brandSoft);color:var(--brandText);font-size:14px;margin:0 0 18px;padding:7px 10px 7px 17px;border-radius:14px;font-weight:660}
 #alertBox button{border:none;background:transparent}
+.unsent{display:grid;justify-items:start;gap:6px;font-size:14px;padding:14px 16px;margin-bottom:12px;overflow-wrap:anywhere;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.unsentActions{display:flex;flex-wrap:wrap;gap:4px 14px}
+.unsent button{color:var(--brandText);padding:0;border:0;background:transparent}
+.unsent .discard{color:var(--sale)}
 #layout{display:grid;grid-template-columns:minmax(320px,.89fr) minmax(0,1.66fr);gap:clamp(18px,2.5vw,42px);align-items:start}
 .side{display:grid;gap:16px;min-width:0;position:sticky;top:18px}
 .sourcePanel,.products,.emptyList{background:var(--card);border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow)}
 .sourcePanel{padding:15px;min-width:0}
 #source{width:100%;background:var(--bg);text-overflow:ellipsis}
+#editBudget{width:100%;margin-top:8px;border:0;background:var(--brandSoft);color:var(--brandText);font-size:13px}
+#editBudget svg:not(.kSymbols){width:16px;height:16px}
 .helperLine{font-size:14px;gap:6px}
 .helperLine small,#extraHint{color:var(--mute);font-size:13px}
 .helperLine a{flex:none;font-size:13px}
@@ -63,6 +69,7 @@ body.shopping{margin:0;background:var(--bg);color:var(--ink);padding-bottom:max(
 #bar::-moz-progress-bar{background:white}
 #budget{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff40;font-weight:590;font-size:13px}
 #budget.over{color:#ffe2aa;font-weight:800}
+#unpriced{font-size:12px;font-weight:620;margin-top:7px}
 #listNotes{color:var(--mute);font-size:13px;padding:0 4px;line-height:1.6}
 #listNotes p{margin:0 0 12px}
 #missing,.stockWarning,.editNotice,#deleteExtra{color:var(--sale)}
@@ -86,6 +93,8 @@ body.shopping{margin:0;background:var(--bg);color:var(--ink);padding-bottom:max(
 .productLine+.productLine{border-top:1px solid var(--line)}
 .tick{width:24px;height:24px;accent-color:var(--brand)}
 .shopping .zoom{cursor:zoom-in;padding:0;flex:none;border-radius:13px;border:1px solid var(--line);position:relative}
+.shopping .editEntry{width:59px;height:59px;border:none;background:var(--brandSoft);color:var(--brandText);cursor:pointer}
+.shopping .editEntry:hover{box-shadow:inset 0 0 0 2px var(--brandText)}
 .tripPhoto{display:grid;place-items:center;flex:none;width:57px;height:57px;border-radius:inherit;background:#fff;overflow:hidden;color:#898a96}
 .tripPhoto img{width:100%;height:100%;min-height:0;object-fit:contain}
 .tripPhoto svg:not(.kSymbols){width:48%;height:48%}
@@ -114,6 +123,16 @@ body.shopping:has(dialog[open]){overflow:hidden}
 .modalTitle h2{margin:0;font-size:19px;letter-spacing:-.025em}
 .shopping .closeDialog{border:none;border-radius:100%;background:var(--bg)}
 #productBody,.copyBody{padding:17px 21px 23px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#entryTabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);padding:4px;border-radius:15px;margin-bottom:15px}
+#entryTabs button{background:transparent;color:var(--mute);border:0;min-height:42px;padding:6px 8px;border-radius:11px}
+#entryTabs [aria-pressed=true]{color:var(--brandText);background:var(--card);box-shadow:0 1px 4px #1919221c}
+#entryForm label{display:grid;gap:7px;margin-bottom:14px;font-weight:700;color:var(--ink);font-size:14px}
+#entryForm input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:9px 12px;font-weight:550;font-size:16px}
+#entryForm p{margin:0 0 15px;font-size:13px;line-height:1.55;color:var(--mute)}
+#entryForm #entryError{font-weight:670;color:var(--sale)}
+#entryForm button{width:100%;min-height:46px}
+#entryForm[inert]{opacity:.7}
+#entryDelete{margin-top:5px;background:transparent;border:none;color:var(--sale)}
 .shopping dialog .searchBox{background:var(--bg)}
 #productCount{color:var(--mute);font-size:13px;font-weight:560}
 .shopping button.hit{display:flex;justify-content:flex-start;gap:11px;padding:10px 3px;width:100%;border:0;border-radius:0;border-top:1px solid var(--line);text-align:left}
@@ -122,7 +141,7 @@ body.shopping:has(dialog[open]){overflow:hidden}
 .hitPrice{white-space:nowrap;text-align:right}
 .hit small,#productDetail small{display:block;color:var(--mute);font-size:12px;font-weight:600;margin-top:4px}
 .shopping button.hit:hover{background:var(--bg)}
-#moreHits,.copyBody .main,#productDetail .saveExtra,#productDetail .deleteExtra,.recipeJump{margin-top:12px;width:100%}
+#moreHits,#productDetail .saveExtra,#productDetail .deleteExtra,.recipeJump{margin-top:12px;width:100%}
 .noHits{text-align:center;margin:22px auto;color:var(--mute)}
 #productDetail .tripPhoto{width:100%;height:clamp(110px,26vh,240px);margin:0 auto;border-radius:16px;border:1px solid var(--line)}
 #productDetail .backSearch{margin:-10px 0 6px;font-size:14px}
@@ -140,6 +159,8 @@ body.shopping:has(dialog[open]){overflow:hidden}
 #productDetail .editNotice:not(:empty){color:var(--sale);margin-top:12px;font-size:14px}
 #productDetail .deleteExtra{color:var(--sale);border:0;background:transparent}
 .copyBody label{color:inherit;font-size:15px}
+.copyActions{display:flex;gap:8px;margin-top:14px}
+.copyActions button{flex:1;padding-inline:6px}
 #copyText{margin-top:10px;display:block;padding:12px 14px;width:100%;min-height:120px;max-height:44dvh;resize:vertical;font-size:14px;line-height:1.55;background:var(--bg);border-radius:15px;border:1px solid var(--line)}
 #copyHint:not(:empty){color:var(--mute);display:block;margin-top:10px}
 @media(max-width:970px){
@@ -147,6 +168,7 @@ body.shopping:has(dialog[open]){overflow:hidden}
  .products{padding:0 14px}
  .productLine,.lineText{gap:11px}
  .zoom .tripPhoto{width:48px;height:48px}
+ .shopping .editEntry{width:50px;height:50px}
  .itemName,.itemPrice{font-size:14px}
  .deptBox{width:41%}
 }
@@ -196,6 +218,7 @@ body.shopping:has(dialog[open]){overflow:hidden}
  .itemName,.itemPrice{font-size:14px}
  .lineDetails small,.lineDetails .qtyLine{font-size:12px}
  .zoom .tripPhoto{width:44px;height:44px}
+ .shopping .editEntry{width:46px;height:46px}
  .shopping .zoom{border-radius:10px}
  .tick{width:22px;height:22px}
  #toast{font-size:13px;gap:6px;padding-left:12px}
@@ -213,6 +236,9 @@ body.shopping:has(dialog[open]){overflow:hidden}
  .tripTitle h1{font-size:21px}
 }
 @media(max-width:355px){
+ .copyActions button{font-size:13px;gap:4px}
+ .copyActions svg:not(.kSymbols){display:none}
+ .copyBody label{font-size:14px}
  .shopping .pageWidth{width:calc(100% - 20px)}
  #addProduct{padding-inline:8px;font-size:12px}
  .tripTitle h1{font-size:19px}
