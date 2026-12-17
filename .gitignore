@@ -26,7 +26,6 @@
 !/web/static/pwa/
 /web/static/pwa/*
 !/.gitignore
-!/AGENTS.md
 !/README.md
 !/app.py
 !/background.pyw
@@ -103,3 +102,14 @@
 !/docs/assets/dish.png
 !/docs/assets/share.png
 !/docs/assets/cooking.png
+
+# Local agent instructions are not part of the public project.
+AGENTS.md
+AGENTS.override.md
+CLAUDE.md
+GEMINI.md
+.cursorrules
+.cursor/
+.claude/
+.codex/
+.agents/
